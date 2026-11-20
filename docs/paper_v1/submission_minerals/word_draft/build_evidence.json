@@ -1,0 +1,60 @@
+{
+  "source_commit": "8b6434bc881da5849332e4b18ca43cb9768ac1bf",
+  "documents": {
+    "manuscript_en": {
+      "tables": 5,
+      "figures": 4,
+      "editable_math_objects": 77,
+      "display_math_paragraphs": 15,
+      "equation_tags": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6",
+        "R7",
+        "R8",
+        "R9",
+        "R10",
+        "R11",
+        "R12",
+        "T1",
+        "T2",
+        "T3"
+      ],
+      "source_sha256": "07fed4b95ff16153b69a1a18a5f19f10e82a8e5695f5c63e7cc96b85c2dce166",
+      "docx_sha256": "f06fa8a0add960387a74b3d536999ec8a956d67f2498ae7a2ea01a8919617a57"
+    },
+    "supplementary_notes_en": {
+      "tables": 4,
+      "figures": 0,
+      "editable_math_objects": 88,
+      "display_math_paragraphs": 20,
+      "equation_tags": [
+        "R9a",
+        "R9b",
+        "R9c",
+        "R9d",
+        "R9e",
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5",
+        "S6",
+        "S7",
+        "S8",
+        "S9",
+        "S10",
+        "S11",
+        "S12",
+        "S13",
+        "S14",
+        "S15"
+      ],
+      "source_sha256": "35b1a58664c7754d0e3711d1a4a2832685553a45107ad3f2ec9c2ffe4b8db637",
+      "docx_sha256": "9b28d1cf9188c9fb9d9adbab059fa43fe530d455af9e1c639a838aed96527a47"
+    }
+  }
+}
