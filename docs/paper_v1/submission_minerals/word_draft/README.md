@@ -1,5 +1,7 @@
 # 可编辑Word论文工作稿
 
+**历史版本提示：** 本目录12+7页文件保留不覆盖。当前审阅入口已迁移到[整合版主文](../word_integrated_20261126/manuscript_en.docx)和[精简补充](../word_integrated_20261126/supplementary_notes_en.docx)，说明见[新版README](../word_integrated_20261126/README.md)。以下构建记录描述历史版本；不要用现已更新的源稿覆盖重建本目录。
+
 本目录由已归档英文正文和补充材料排版而成，来源提交为`8b6434bc881da5849332e4b18ca43cb9768ac1bf`。不替换结题目录中的唯一正式技术报告，不增加实验结果或理论创新主张。
 
 ## 文档与状态

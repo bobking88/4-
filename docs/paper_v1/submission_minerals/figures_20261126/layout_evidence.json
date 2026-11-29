@@ -1,0 +1,14 @@
+[
+  {
+    "name": "rsg_inference",
+    "boxes": 12,
+    "minimum_label_pt": 8,
+    "width_mm": 172
+  },
+  {
+    "name": "rsg_training",
+    "boxes": 6,
+    "minimum_label_pt": 8,
+    "width_mm": 172
+  }
+]

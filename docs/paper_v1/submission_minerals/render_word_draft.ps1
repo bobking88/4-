@@ -1,6 +1,6 @@
-param([Parameter(Mandatory=$true)][string]$OutputDirectory)
+param([Parameter(Mandatory=$true)][string]$OutputDirectory, [string]$SourceDirectory = (Join-Path $PSScriptRoot 'word_draft'))
 $ErrorActionPreference = 'Stop'
-$source = Join-Path $PSScriptRoot 'word_draft'
+$source = [IO.Path]::GetFullPath($SourceDirectory)
 $output = [IO.Path]::GetFullPath($OutputDirectory)
 New-Item -ItemType Directory -Path $output -Force | Out-Null
 $word = $null

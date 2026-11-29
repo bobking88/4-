@@ -1,6 +1,6 @@
 # Regret-Supervised Cross-Granularity Routing for Visual Role Recognition of Vanadium-Titanium-Related Minerals
 
-> English working draft, 15 November 2026; baseline and provenance update, 17 November 2026. Provisional target: Minerals, Article. Not submission-ready. Author metadata, historical implementation gaps, reference review, and journal-format checks remain open in [README](README.md). This is an evidence-preserving adaptation of the Chinese manuscript, not a new experiment or a replacement for the official technical report.
+> English submission working draft, integrated 26 November 2026. Provisional target: Minerals, Article. Key derivations and short proofs are in the main text; Appendix A is part of this same manuscript. Author metadata, historical implementation gaps and final author approval remain open in [README](README.md). No new experiment is introduced and the official technical report is unchanged.
 
 **Authors:** [AUTHOR INPUT REQUIRED: names, order, affiliations, corresponding author and email]
 
@@ -36,7 +36,7 @@ Fixed-split and second-backbone comparisons use seeds 20260727, 20260728 and 202
 
 ### 2.2. Cross-Granularity Experts and Gate
 
-Figure 1 shows the model's inference and training paths. EfficientNet-B0 [9] provides pooled features; a matched ResNet50 [10] experiment tests portability of the routing mechanism. For the EfficientNet-B0 configuration,
+Figures 1 and 2 separate the inference network from its training-only supervision. EfficientNet-B0 [9] provides pooled features; a matched ResNet50 [10] experiment tests portability of the routing mechanism. For the EfficientNet-B0 configuration,
 
 $$
 h=f_\theta(x)\in\mathbb{R}^{1280},\qquad \widetilde h=\operatorname{Dropout}(h).
@@ -75,9 +75,9 @@ $$
 
 Stopping gradients changes training dependencies, not forward values. Relative to the matched HRGV reference, RSG preserves the inference topology and changes supervision and gate-input gradient flow. It is not a new convolutional operator or an established enlargement of the inference function class.
 
-![Figure 1. RSG inference and training graph.](../materials_2026-11-03/fig_rsg_r1_r12.png)
+![Figure 1. RSG inference network.](figures_20261126/rsg_inference.png)
 
-**Figure 1.** Regret-Supervised Hierarchical Risk-Gated Verification Network (RSG-HRGV-Net). Panel a shows inference through direct and mapped experts, convex fusion and verifier correction. Panel b shows training-only labels, loss-gap targets and auxiliary losses. Solid arrows denote forward dependencies and dashed arrows training-only supervision. Repeated tensor names reuse the same outputs. Stop-gradient applies to the complete gate input, regret targets and weights; verifier features remain coupled to the backbone. R1-R12 identify the corresponding equations; the figure abbreviates R12, whose clipping and zero-weight conventions are given below. No true label enters inference.
+**Figure 1.** RSG-HRGV-Net inference network for the EfficientNet-B0 configuration. One pooled representation supports a direct role expert, a species expert with fixed role aggregation, and two target verifiers. The gate combines the two role distributions before neutral-zone verification. Repeated tensor names reuse the same outputs, not additional inputs or duplicated networks. R1-R8 identify the corresponding equations. Stop-gradient is shown at its training boundary but does not change forward values. Verifier features remain coupled to the backbone. No true label enters inference.
 
 ### 2.3. Targeted Verification
 
@@ -102,7 +102,15 @@ q_j=\frac{p_{f,j}}{p_{f,T}e^{-\eta}+\sum_{\ell\ne T}p_{f,\ell}},\qquad j\ne T.
 \tag{R8}
 $$
 
-If both verifiers reach their neutral thresholds, $\eta=0$ and $q=p_f$. Otherwise, target odds are reduced. This is a directional risk adjustment, not a guarantee of correct rejection: an erroneous verifier can suppress a genuine target. Non-target relative odds are unchanged. Supporting identities are given in Supplementary Note S2.
+If both verifiers reach their neutral thresholds, $\eta=0$ and $q=p_f$. For a non-target role $j$ with positive probability, cancellation of the common normalizer in R7-R8 gives
+
+$$
+\frac{q_T}{q_j}=\frac{p_{f,T}}{p_{f,j}}e^{-\eta},\qquad
+\frac{\partial}{\partial c_h}\log\frac{q_T}{q_j}=-\beta_h\le0.
+\tag{R8a}
+$$
+
+The derivative holds with the fused probabilities and other penalties fixed. Non-target odds $q_j/q_k=p_{f,j}/p_{f,k}$ are preserved. Thus, verification has a known direction but not a guaranteed benefit: an erroneous verifier can suppress a genuine target. This property motivates reporting interference-to-target rates together with target recall.
 
 ### 2.4. Joint Objective and Regret Supervision
 
@@ -119,7 +127,77 @@ $$
 \tag{R9}
 $$
 
-The first three terms supervise the final posterior and the two expert heads using inverse-frequency class weighting. The consistency term is the batch mean of $D_{\mathrm{KL}}(p_m\Vert p_d)$. Each verifier is supervised only on its relevant binary subset. A normalized projection $1280\to1280\to128$ supplies a contrastive term restricted to target-versus-titanium and target-versus-metallic relations. Its numerator sums positive probability mass before taking the logarithm; it is not the average of separate positive-pair log losses. The exact batch definitions, masks and empty-set conventions are provided in Supplementary Note S1.
+Figure 2 connects the joint objective to the network. The first three terms supervise the final posterior and the two expert heads. A normalized projection $1280\to1280\to128$ supplies role-aware contrast; it is used during training only. The following definitions specify the weighting, subset masks and normalization needed to distinguish the implemented objective from related losses.
+
+![Figure 2. RSG training supervision.](figures_20261126/rsg_training.png)
+
+**Figure 2.** Training-only supervision corresponding to R9-R12. Expert true-role losses generate a soft target and a bounded gap weight. Both are detached, and the complete gate input is detached as shown in Figure 1. Dashed arrows denote supervision; the reused gate output is produced by the inference network. The contrast projection and auxiliary heads participate in the joint objective, while only the regret branch is locally isolated from expert parameters. R12 is abbreviated in the figure; its clipping, batch normalization and zero-weight branch are defined in the text.
+
+#### 2.4.1. Classification and Consistency
+
+Let $\mathcal B$ denote a batch, with role label $y_i$ and species label $s_i$. For positive training-class counts $n_c$, the mean-normalized inverse-frequency weight is $\omega_c=(1/n_c)/(K^{-1}\sum_{k=1}^{K}1/n_k)$. Role and species weights use their respective training counts. In real-probability notation,
+
+$$
+\begin{aligned}
+\mathcal C_\omega(p,y;\mathcal B)
+&=-\frac{\sum_{i\in\mathcal B}\omega_{y_i}\log p_{i,y_i}}
+{\sum_{i\in\mathcal B}\omega_{y_i}},\\
+\mathcal L_{role}&=\mathcal C_{\omega^r}(q,y;\mathcal B),\qquad
+\mathcal L_{direct}=\mathcal C_{\omega^r}(p_d,y;\mathcal B),\\
+\mathcal L_{species}&=\mathcal C_{\omega^s}(p_s,s;\mathcal B).
+\end{aligned}
+\tag{R9a}
+$$
+
+The denominator is the sum of the observed label weights, not the number of images. The consistency term uses a batch mean and the mapped-to-direct KL direction:
+
+$$
+\mathcal L_{KL}=\frac1{|\mathcal B|}\sum_{i\in\mathcal B}
+\sum_{c=1}^{4}p_{m,ic}\log\frac{p_{m,ic}}{p_{d,ic}}.
+\tag{R9b}
+$$
+
+#### 2.4.2. Masked Verification
+
+For $h\in\{Ti,Met\}$, define $\mathcal B_h=\{i\in\mathcal B:y_i\in\{T,h\}\}$ and $b_i=\mathbf1[y_i=T]$. Given verifier target probability $v_{h,i}$,
+
+$$
+\mathcal L_h=-\frac1{|\mathcal B_h|}\sum_{i\in\mathcal B_h}
+\left[b_i\log v_{h,i}+(1-b_i)\log(1-v_{h,i})\right].
+\tag{R9c}
+$$
+
+Each verifier uses unweighted binary cross-entropy. An empty subset returns a zero connected to the computation graph. The two subset means are added; the subsets are not pooled into one mean. The index $h$ here identifies a verifier, not the feature vector in R1.
+
+#### 2.4.3. Role-Aware Contrast
+
+Let $e_i$ be a normalized projected feature and $\kappa_{ij}=e_i^\top e_j/T_{con}$. All indices below refer to the current batch:
+
+$$
+\begin{gathered}
+P_i=\{j\in\mathcal B\setminus\{i\}:y_j=y_i\},\qquad
+I=\{i\in\mathcal B:P_i\ne\varnothing,\ N_i\ne\varnothing\},\\
+N_i=\begin{cases}
+\{j:y_j\in\{Ti,Met\}\},&y_i=T,\\
+\{j:y_j=T\},&y_i\in\{Ti,Met\},\\
+\varnothing,&\text{other roles},
+\end{cases}
+\end{gathered}
+\tag{R9d}
+$$
+
+$$
+\mathcal L_{contrast}=-\frac1{|I|}\sum_{i\in I}
+\log\frac{\sum_{j\in P_i}\exp(\kappa_{ij})}
+{\sum_{j\in P_i\cup N_i}\exp(\kappa_{ij})}.
+\tag{R9e}
+$$
+
+The loss is zero when $I$ is empty or the batch has fewer than two images. Positive exponential scores are summed before the logarithm; replacing this with an average of individual positive-pair log losses changes the objective. Gangue is neither an anchor nor a negative in this term. Titanium and metallic interference are not direct negatives for one another. Main classification and other losses still supervise these relationships. These definitions describe the existing component and do not introduce a new contrastive objective.
+
+Numerical clipping and graph-zero conventions remain implementation details of the archived source. Historical per-run source identities are incomplete (Supplementary Note S2); the equations do not retrospectively certify every training binary.
+
+#### 2.4.4. Regret Supervision
 
 For the true role $y$, define training-time expert losses and their difference:
 
@@ -155,6 +233,8 @@ The numerical floor depends on the implementation dtype. The target approaches o
 
 ### 2.5. Conditional Routing Analysis
 
+#### 2.5.1. Exact Routing Regret and Gradient Isolation
+
 For one labelled sample, let $a=p_d(y\mid x)$, $b=p_m(y\mid x)$, $a,b\ge\varepsilon>0$, $g_o=\mathbf1[a\ge b]$, $M=\max(a,b)$, $d=|a-b|$ and $\delta=|g-g_o|$. The probability oracle $g_o$ uses the true label and is diagnostic, not deployable. For $p_g=ga+(1-g)b$,
 
 $$
@@ -164,7 +244,7 @@ r=-\log p_g+\log M=-\log(1-\delta d/M),\qquad
 \tag{T1}
 $$
 
-The identity follows by considering $a\ge b$ and $a<b$ separately. The bound follows from the derivative bound $|(-\log t)'|\le1/\varepsilon$ on $[\varepsilon,1]$. This links routing regret to gate deviation and normalized expert separation. For fixed $M$ and feasible $\delta d<M$, regret is nondecreasing in either factor with the other fixed; absolute separation alone does not order regret across samples whose $M$ differs. Nor does this bound uniquely derive or optimize the chosen tanh weight.
+**Derivation.** When $a\ge b$, $p_g=a-(1-g)(a-b)=M-\delta d$; when $a<b$, $p_g=b-g(b-a)$ gives the same expression. Applying $|(-\log t)'|\le1/\varepsilon$ on $[\varepsilon,1]$ proves the bound. The sample-specific choice $\varepsilon_i=\min(a_i,b_i)$ gives the local diagnostic bound $B_i^{loc}=\delta_i d_i/\min(a_i,b_i)$ used in Section 3.5. For fixed $M$ and feasible $\delta d<M$, the partial derivatives of regret with respect to $\delta$ and $d$ are $d/(M-\delta d)$ and $\delta/(M-\delta d)$. They are nonnegative and strictly positive only when the other factor is positive. This links routing regret to gate deviation and normalized expert separation; it does not order samples with different $M$ or uniquely derive the tanh weight in R11.
 
 For $\Delta\ne0$, the sigmoid target satisfies
 
@@ -183,19 +263,67 @@ $$
 \tag{T3}
 $$
 
-This is a local computational-graph property. It neither freezes the backbone under the other losses nor guarantees a nonzero gate-parameter gradient at every step. Detaching only targets and weights would leave the gate-input path open.
+**Proof.** Full-input stop-gradient removes the gate-input path to $\theta_e$, and detaching the target and weight removes their paths, including the R12 denominator. Clipping and the graph-zero branch do not restore those dependencies. Hence the regret term has no path to expert parameters. This local property neither freezes the backbone under the other losses nor guarantees a nonzero gate-parameter gradient: clipping, a zero Jacobian or batch cancellation can prevent an update. Detaching only targets and weights would leave the gate-input path open.
 
-Routing regret is not classification regret. Even with fixed experts, the optimum of a label-weighted soft-target objective need not minimize conditional fused negative log-likelihood (NLL). Supplementary Note S3 gives the existing analytical counterexample and distinguishes the population objective from the implemented batch loss. We use T1-T3 to explain measurable mechanisms, not to promise generalization or class-accuracy improvements.
+Routing regret is not classification regret. Even with fixed experts, the optimum of a label-weighted soft-target objective need not minimize conditional fused negative log-likelihood (NLL). Appendix A gives the existing analytical counterexample and distinguishes the population objective from the implemented batch loss. We use T1-T3 to explain measurable mechanisms, not to promise generalization or class-accuracy improvements.
 
-![Figure 2. Exact decomposition of routing regret.](../../../outputs/paper_figures_v3/fig_rsg_exact_regret_decomposition.png)
+#### 2.5.2. Entropy-Regularized Target and Its Surrogate
 
-**Figure 2.** Analytical relationship between $u=\delta d/M$ and $r=-\log(1-u)$, with $r=u$ as a first-order reference, and sensitivity to gate deviation at four fixed $d/M$ ratios. NLL differences on the vertical axis use natural logarithms and are measured in nat. Annotations summarize nine previously archived checkpoint replays containing 10,242 image evaluations: the maximum identity residual was $8.44\times10^{-7}$ against tolerance $2\times10^{-6}$. The curves illustrate the equation; replay checks establish finite-precision consistency, not new accuracy evidence.
+The soft target in R11 has an entropy-regularized interpretation. For a fixed labelled sample and temperature $T>0$ (a scalar, not the target-role index), consider
+
+$$
+J_T(t)=t\ell_d+(1-t)\ell_m
++T[t\log t+(1-t)\log(1-t)],\quad t\in[0,1].
+\tag{T4}
+$$
+
+Using $0\log0=0$, its interior derivatives are
+
+$$
+J_T'(t)=\ell_d-\ell_m+T\log\frac{t}{1-t},\qquad
+J_T''(t)=\frac{T}{t(1-t)}>0.
+\tag{T5}
+$$
+
+Strict convexity and the endpoint derivative limits give the unique solution $t^*=\sigma((\ell_m-\ell_d)/T)$. Setting $T=T_r$ recovers R11. This is a two-expert instance of standard entropy-regularized selection; regularized probability mappings are discussed by Niculae and Blondel [11]. The derivation explains our training target rather than claiming a new entropy principle.
+
+Writing $H(t)=-t\log t-(1-t)\log(1-t)$ for Bernoulli entropy, substitution of the optimum gives two distinct KL identities:
+
+$$
+J_T(t)-J_T(t^*)=T D_{KL}(\operatorname{Ber}(t)\Vert\operatorname{Ber}(t^*)),
+\tag{T6}
+$$
+
+$$
+\operatorname{BCE}(g,t^*)-H(t^*)
+=D_{KL}(\operatorname{Ber}(t^*)\Vert\operatorname{Ber}(g)).
+\tag{T7}
+$$
+
+They have the same pointwise minimizer but different KL directions, objectives and gradients. BCE imitates the oracle target; it is not an equivalent implementation of directly minimizing $J_T$. Likewise, the linear expert loss in T4 differs from the log loss of fused probabilities. A finite-capacity gate shared across samples need not attain every samplewise optimum. At an expert tie, $w=0$, so the regret term does not uniquely force $g=1/2$.
+
+#### 2.5.3. Classification Capacity of Fixed-Endpoint Fusion
+
+Consider $q_\rho=(1-\rho)q_0+\rho q_1$, $\rho\in[0,1]$, with both endpoints fixed for each image. If both endpoints have the same unique winning class $k$, then both margins against every $j\ne k$ are positive. Therefore $(1-\rho)(q_{0,k}-q_{0,j})+\rho(q_{1,k}-q_{1,j})>0$: scalar interpolation cannot change that winning class. Correctness can change only on endpoint-disagreement images. Summing their indicators and applying the triangle inequality proves the finite-sample bound
+
+$$
+|\operatorname{Acc}(q_\rho)-\operatorname{Acc}(q_0)|
+\le \frac1n\sum_{i=1}^n
+\mathbf1[\arg\max q_{0,i}\ne\arg\max q_{1,i}].
+\tag{T8}
+$$
+
+The same argument applies if the scalar weight varies by image. Tie handling must be specified if uniqueness is dropped. Taking $q_0$ as the fallback, target-recall improvement can occur only among fallback-missed targets whose endpoint decisions disagree. This fixed-endpoint limit does not cover retraining the experts or applying the verifier correction afterwards. Nor does it exclude correct fusion when both individual experts are wrong but disagree. It explains why the small disagreement set in Section 3.2 restricts opportunities for a routing-only classification gain.
+
+![Figure 3. Exact decomposition of routing regret.](../../../outputs/paper_figures_v3/fig_rsg_exact_regret_decomposition.png)
+
+**Figure 3.** Analytical relationship between $u=\delta d/M$ and $r=-\log(1-u)$, with $r=u$ as a first-order reference, and sensitivity to gate deviation at four fixed $d/M$ ratios. NLL differences on the vertical axis use natural logarithms and are measured in nat. Annotations summarize nine previously archived checkpoint replays containing 10,242 image evaluations: the maximum identity residual was $8.44\times10^{-7}$ against tolerance $2\times10^{-6}$. The curves illustrate the equation; replay checks establish finite-precision consistency, not new accuracy evidence.
 
 ### 2.6. Implementation and Statistical Analysis
 
 Eighteen archived environment records cover the two matched methods, three seeds and three protocols. The gate hidden dimension and contrastive embedding dimension are 128. Coefficients are $\lambda_d=0.25$, $\lambda_s=0.50$, $\lambda_c=0.10$, $\lambda_v=0.50$, $\lambda_{con}=0.10$ and $\lambda_g=0.10$. Temperatures are $T_r=0.20$, $T_w=0.50$ and $T_{con}=0.10$. Both verifier thresholds are 0.50 and both penalty strengths are one. Verifier features remain coupled to the backbone. The matched HRGV reference sets $\lambda_g=0$ and does not detach the gate input; therefore, the main comparison evaluates a training strategy with two changed settings, not the causal effect of one loss term alone.
 
-The inspected records identify CUDA execution and PyTorch 2.12.1+cu130. They do not establish every historical batch size, optimizer setting, input-transform parameter, GPU model or full dependency lock. A bounded follow-up audit of archived commands, protocol notes and the available ResNet50 console logs did not recover these missing per-run settings. The 18 environment-file hashes still matched the archived snapshot. Training instructions for earlier CNN baselines are not execution receipts for the RSG runs; current source defaults and later hardware records are not substituted for missing values. The [reproducibility record](../reproducibility_materials.md) and Supplementary Note S5 distinguish recorded parameters from remaining gaps. Exact run-by-run reconstruction is therefore not yet established.
+The inspected records identify CUDA execution and PyTorch 2.12.1+cu130. They do not establish every historical batch size, optimizer setting, input-transform parameter, GPU model or full dependency lock. A bounded follow-up audit of archived commands, protocol notes and the available ResNet50 console logs did not recover these missing per-run settings. The 18 environment-file hashes still matched the archived snapshot. Training instructions for earlier CNN baselines are not execution receipts for the RSG runs; current source defaults and later hardware records are not substituted for missing values. The [reproducibility record](../reproducibility_materials.md) and Supplementary Note S2 distinguish recorded parameters from remaining gaps. Exact run-by-run reconstruction is therefore not yet established.
 
 Accuracy, macro F1, target recall and class-specific interference-to-target rates are computed from final predictions $q$. Each interference rate uses the corresponding true interference class as its denominator; it is not contamination among accepted targets. Routing regret is measured before verification on $p_f$, in nat. The probability-oracle agreement metric compares $\mathbf1[g\ge0.5]$ with $g_o$ only among images where exactly one expert's argmax prediction is correct. It does not necessarily measure selection of the classification-correct expert. A separate hard expert-choice accuracy oracle uses the union of expert-correct events and is not a universal upper bound for continuous fusion or the verified final network.
 
@@ -203,28 +331,49 @@ Results report three-seed means and sample standard deviations. Paired effects a
 
 ## 3. Results
 
-### 3.1. Fixed-Split Routing and Final Classification
+### 3.1. Historical Baseline Context
 
-RSG-HRGV reduced mean routing regret relative to matched HRGV, while overall classification differences remained uncertain (Table 1). The regret difference was -0.0177 nat, with a 95% interval of [-0.0286, -0.0069]. Accuracy, macro F1, target recall and the two interference-rate intervals crossed zero. Conditional probability-oracle agreement increased by 12.02 percentage points in the three-seed means, but this metric is not a direct count of classification corrections.
+The archived development sequence provides context for the matched routing comparison (Table 1). All rows concern the same fixed public-image split and the same three seed identifiers, but the earlier models change supervision and architecture as well as the method. They are not single-component RSG ablations. The role-aware precursor adds a binary auxiliary head and targeted contrast; the hierarchical precursor also predicts mineral species and constrains agreement with the role head. Neither precursor contains the full HRGV routing and verification mechanism.
 
-**Table 1.** Fixed-split comparison. RSG: regret-supervised gating; HRGV: hierarchical risk-gated verification. Entries are mean +/- sample standard deviation across three seeds. Classification columns and oracle agreement are percentages; routing regret is in nat. T denotes the target proxy role; Ti and Met denote the two interference roles. Agreement is conditional on exactly one expert being classification-correct.
+The weighted Focal Loss baseline adapts the modulating-loss formulation of Lin et al. [12] to the archived classification setting; it is not a new loss contribution. Earlier baseline summaries name AdamW, whose decoupled weight-decay formulation is due to Loshchilov and Hutter [13]. These citations identify established components, not the missing execution settings discussed in Section 2.6.
+
+**Table 1.** Historical fixed-split baseline overview. Entries are archived means +/- sample standard deviations across seeds 20260727, 20260728 and 20260729, in percent; 5,961/1,284/1,284 training/validation/test images. Only the first row uses ResNet50; all other rows use EfficientNet-B0. These are retrospective descriptive comparisons, not a newly harmonized benchmark or a claim of significant superiority. The matched HRGV/RSG pair is repeated from Table 2 for orientation.
+
+| Model or training strategy | Accuracy | Macro F1 |
+|---|---:|---:|
+| ResNet50, weighted cross-entropy | 74.84 +/- 1.56 | 72.06 +/- 0.92 |
+| EfficientNet-B0, weighted cross-entropy | 74.69 +/- 1.28 | 72.87 +/- 1.21 |
+| EfficientNet-B0, weighted Focal Loss | 75.21 +/- 0.74 | 73.22 +/- 0.83 |
+| Role-aware binary/contrastive precursor | 74.79 +/- 0.84 | 73.02 +/- 1.09 |
+| Species-role hierarchical precursor | 75.42 +/- 2.59 | 73.41 +/- 2.40 |
+| Coupled residual HRGV | 76.48 +/- 0.23 | 74.59 +/- 0.34 |
+| RSG-HRGV | 76.45 +/- 0.98 | 74.76 +/- 0.90 |
+
+The table places the existing method within its development sequence; it does not isolate the effect of regret supervision relative to ordinary CNN training. Historical notes state matched settings within the earlier comparisons, but complete per-run training provenance has not been recovered. The original plain-CNN runs did not retain per-image predictions according to the HRGV experiment record, so no retrospective paired image-level interval is asserted for those rows. Seed standard deviations alone do not test a difference. The evidential basis for the routing contribution remains the matched comparisons in Tables 2-4, whose overall classification intervals include zero. Supplementary Note S3 provides the source map and the limits of this baseline overview.
+
+
+### 3.2. Fixed-Split Routing and Final Classification
+
+RSG-HRGV reduced mean routing regret relative to matched HRGV, while overall classification differences remained uncertain (Table 2). The regret difference was -0.0177 nat, with a 95% interval of [-0.0286, -0.0069]. Accuracy, macro F1, target recall and the two interference-rate intervals crossed zero. Conditional probability-oracle agreement increased by 12.02 percentage points in the three-seed means, but this metric is not a direct count of classification corrections.
+
+**Table 2.** Fixed-split comparison. RSG: regret-supervised gating; HRGV: hierarchical risk-gated verification. Entries are mean +/- sample standard deviation across three seeds. Classification columns and oracle agreement are percentages; routing regret is in nat. T denotes the target proxy role; Ti and Met denote the two interference roles. Agreement is conditional on exactly one expert being classification-correct.
 
 | Method | Accuracy | Macro F1 | Target recall | Ti to T | Met to T | Probability-oracle agreement | Routing regret / nat |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | HRGV | 76.48 +/- 0.23 | 74.59 +/- 0.34 | 72.38 +/- 3.22 | 9.16 +/- 1.13 | 11.55 +/- 1.18 | 45.99 +/- 4.82 | 0.0986 +/- 0.0096 |
 | RSG-HRGV | 76.45 +/- 0.98 | 74.76 +/- 0.90 | 72.91 +/- 1.38 | 8.42 +/- 1.54 | 11.17 +/- 0.87 | 58.01 +/- 1.76 | 0.0809 +/- 0.0017 |
 
-The direct expert, mapped expert and final RSG output obtained fixed-split mean accuracies of 75.96%, 76.64% and 76.45%, respectively. Their hard expert-choice accuracy oracle was 78.71%. The experts disagreed in argmax class on 5.61% of images, and exactly one expert was correct on 4.83%. This leaves a limited disagreement subset for routing diagnosis and does not establish superiority over the mapped expert. Figure 3 separates expert performance, final performance and oracle diagnostics rather than treating them as interchangeable evidence.
+The direct expert, mapped expert and final RSG output obtained fixed-split mean accuracies of 75.96%, 76.64% and 76.45%, respectively. Their hard expert-choice accuracy oracle was 78.71%. The experts disagreed in argmax class on 5.61% of images, and exactly one expert was correct on 4.83%. This leaves a limited disagreement subset for routing diagnosis and does not establish superiority over the mapped expert. Figure 4 separates expert performance, final performance and oracle diagnostics rather than treating them as interchangeable evidence.
 
-![Figure 3. Expert diagnostics.](../figures_2026-11-08/fig_rsg_expert_diagnostics.png)
+![Figure 4. Expert diagnostics.](../figures_2026-11-08/fig_rsg_expert_diagnostics.png)
 
-**Figure 3.** Three-seed summaries of expert and final accuracies, expert disagreement, and conditional agreement with the true-class-probability oracle. The hard expert-choice accuracy oracle uses true labels and cannot be deployed. It is not an upper bound for every continuous fusion. The conditional agreement panel is not the proportion of classification-correct expert selections. Final accuracy is measured after verification. Corresponding uncertainty intervals were not present in the source summaries and are not reconstructed here.
+**Figure 4.** Three-seed summaries of expert and final accuracies, expert disagreement, and conditional agreement with the true-class-probability oracle. The hard expert-choice accuracy oracle uses true labels and cannot be deployed. It is not an upper bound for every continuous fusion. The conditional agreement panel is not the proportion of classification-correct expert selections. Final accuracy is measured after verification. Corresponding uncertainty intervals were not present in the source summaries and are not reconstructed here.
 
-### 3.2. Photographer Holdout and Backbone Portability
+### 3.3. Photographer Holdout and Backbone Portability
 
-Under photographer holdout, routing regret decreased by 0.0353 nat, with a 95% interval of [-0.0475, -0.0217] (Tables 2 and 3). Macro F1 and target recall increased in mean, but their intervals crossed zero. Metallic-interference acceptance increased from 11.88% to 14.19%, illustrating that a routing improvement does not imply uniformly better role decisions.
+Under photographer holdout, routing regret decreased by 0.0353 nat, with a 95% interval of [-0.0475, -0.0217] (Tables 3 and 4). Macro F1 and target recall increased in mean, but their intervals crossed zero. Metallic-interference acceptance increased from 11.88% to 14.19%, illustrating that a routing improvement does not imply uniformly better role decisions.
 
-**Table 2.** Photographer-holdout comparison. Units and aggregation match Table 1; its three formal seeds differ from the fixed-split protocol as specified in Section 2.1.
+**Table 3.** Photographer-holdout comparison. Units and aggregation match Table 2; its three formal seeds differ from the fixed-split protocol as specified in Section 2.1.
 
 | Method | Accuracy | Macro F1 | Target recall | Ti to T | Met to T | Probability-oracle agreement | Routing regret / nat |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -233,7 +382,7 @@ Under photographer holdout, routing regret decreased by 0.0353 nat, with a 95% i
 
 The matched ResNet50 comparison reproduced the direction of the routing effect, with a difference of -0.0333 nat and a 95% interval of [-0.0486, -0.0198]. This is evidence for the mechanism on a second convolutional backbone, not proof of performance gains on arbitrary architectures. Across separately trained models, the reference expert probabilities also change; these effect sizes do not isolate a fixed-expert gate improvement or directly measure absolute NLL improvement.
 
-**Table 3.** Mean routing-regret differences, RSG minus matched HRGV. Each protocol has three seeds. These protocol-specific estimates are not pooled into a common effect.
+**Table 4.** Mean routing-regret differences, RSG minus matched HRGV. Each protocol has three seeds. These protocol-specific estimates are not pooled into a common effect.
 
 | Protocol | Difference / nat | 95% paired interval / nat | Bootstrap resamples |
 |---|---:|---|---:|
@@ -241,15 +390,15 @@ The matched ResNet50 comparison reproduced the direction of the routing effect, 
 | Photographer holdout, EfficientNet-B0 | -0.0353 | [-0.0475, -0.0217] | 5000 |
 | Fixed split, ResNet50 | -0.0333 | [-0.0486, -0.0198] | 2000 |
 
-![Figure 4. Conditional properties and routing effects.](../figures_2026-11-08/fig_rsg_routing_evidence_nat.png)
+![Figure 5. Conditional properties and routing effects.](../figures_2026-11-08/fig_rsg_routing_evidence_nat.png)
 
-**Figure 4.** Conditional routing properties and archived paired routing-regret effects. Points show RSG minus HRGV and bars show the existing 95% paired cluster-bootstrap intervals, in nat. The fixed-split, photographer-holdout and second-backbone comparisons used 2,000, 5,000 and 2,000 resamples. These results do not establish overall classification superiority, a loss-only causal effect, or priority over all previous routing theory.
+**Figure 5.** Conditional routing properties and archived paired routing-regret effects. Points show RSG minus HRGV and bars show the existing 95% paired cluster-bootstrap intervals, in nat. The fixed-split, photographer-holdout and second-backbone comparisons used 2,000, 5,000 and 2,000 resamples. These results do not establish overall classification superiority, a loss-only causal effect, or priority over all previous routing theory.
 
-### 3.3. Component Contributions and Trade-offs
+### 3.4. Component Contributions and Trade-offs
 
-The HRGV ablations distinguish evidence organization from verification effects (Table 4). Removing the role-aware contrast term reduced mean accuracy and macro F1. For complete HRGV minus this ablation, paired differences were 1.09 percentage points in accuracy (95% interval [0.08, 2.15]) and 1.08 points in macro F1 ([0.12, 2.06]). This supports that component in the tested configuration, not superiority of all role-aware losses over every general hard-example loss.
+The HRGV ablations distinguish evidence organization from verification effects (Table 5). Removing the role-aware contrast term reduced mean accuracy and macro F1. For complete HRGV minus this ablation, paired differences were 1.09 percentage points in accuracy (95% interval [0.08, 2.15]) and 1.08 points in macro F1 ([0.12, 2.06]). This supports that component in the tested configuration, not superiority of all role-aware losses over every general hard-example loss.
 
-**Table 4.** Existing HRGV component ablations on the fixed split. Values are mean +/- sample standard deviation, in percent. This table concerns the HRGV reference family, not RSG-specific component replacements.
+**Table 5.** Existing HRGV component ablations on the fixed split. Values are mean +/- sample standard deviation, in percent. This table concerns the HRGV reference family, not RSG-specific component replacements.
 
 | Configuration | Accuracy | Macro F1 | Target recall | Ti to T | Met to T |
 |---|---:|---:|---:|---:|---:|
@@ -264,37 +413,17 @@ Learned fusion improved mean macro F1 by 0.58 points relative to equal weights, 
 
 RSG-specific replacements further qualify the routing claim. Replacing soft targets with hard probability-oracle targets increased routing regret by 0.0194 nat (95% interval [0.0130, 0.0260]). Removing gap weights changed regret by -0.0020 nat ([-0.0062, 0.0012]); the interval did not establish a benefit from weighting. Allowing the regret branch to backpropagate through expert evidence reduced regret by 0.0051 nat (difference -0.0051; interval [-0.0085, -0.0016]), whereas macro F1 decreased by 1.58 points with an interval of [-4.10, 0.35]. The sign of the latter mean is unfavorable but its interval crosses zero. Local gradient isolation is thus an exact graph property, not a universally beneficial performance rule.
 
-### 3.4. Formula Checks and Negative Diagnostics
+### 3.5. Formula Checks and Negative Diagnostics
 
 Nine previously archived checkpoint replays, spanning three protocols and 10,242 image evaluations, checked the exact decomposition, regret upper bound and soft-target bound. With a float32 probability floor of $1.19\times10^{-7}$ and tolerance $2\times10^{-6}$, their maximum residuals were $8.44\times10^{-7}$, $9.41\times10^{-8}$ and $5.94\times10^{-8}$, respectively, with zero violations. The ResNet50 subset covered 3,852 evaluations. Repeated image evaluations are not 10,242 independent physical specimens. These checks corroborate numerical implementation of the conditional formulas; they do not prove novelty or statistical effectiveness.
 
-Descriptive stratification by the local upper bound separated low- and high-regret samples. This is a mechanism diagnostic because the bound already contains the gate deviation and expert gap; it is not an independent discovery of a new error class. Fixed-expert equal-weight substitutions produced inconsistent NLL directions across nine archived comparisons, and fixed-expert gate retraining did not establish a stable overall advantage. In a separate out-of-sample routing confirmation, NLL decreased by 0.014040 nat relative to equal weights but target recall decreased by 2.476 percentage points, exceeding its preset one-point harm limit. That candidate was not promoted into the main method. These negative results constrain attribution and are retained in Supplementary Note S4 and the development archive.
-
-### 3.5. Historical Baseline Context
-
-The archived development sequence provides context for the matched routing comparison (Table 5). All rows concern the same fixed public-image split and the same three seed identifiers, but the earlier models change supervision and architecture as well as the method. They are not single-component RSG ablations. The role-aware precursor adds a binary auxiliary head and targeted contrast; the hierarchical precursor also predicts mineral species and constrains agreement with the role head. Neither precursor contains the full HRGV routing and verification mechanism.
-
-The weighted Focal Loss baseline adapts the modulating-loss formulation of Lin et al. [11] to the archived classification setting; it is not a new loss contribution. Earlier baseline summaries name AdamW, whose decoupled weight-decay formulation is due to Loshchilov and Hutter [12]. These citations identify established components, not the missing execution settings discussed in Section 2.6.
-
-**Table 5.** Historical fixed-split baseline overview. Entries are archived means +/- sample standard deviations across seeds 20260727, 20260728 and 20260729, in percent; 5,961/1,284/1,284 training/validation/test images. Only the first row uses ResNet50; all other rows use EfficientNet-B0. These are retrospective descriptive comparisons, not a newly harmonized benchmark or a claim of significant superiority. The matched HRGV/RSG pair is repeated from Table 1 for orientation.
-
-| Model or training strategy | Accuracy | Macro F1 |
-|---|---:|---:|
-| ResNet50, weighted cross-entropy | 74.84 +/- 1.56 | 72.06 +/- 0.92 |
-| EfficientNet-B0, weighted cross-entropy | 74.69 +/- 1.28 | 72.87 +/- 1.21 |
-| EfficientNet-B0, weighted Focal Loss | 75.21 +/- 0.74 | 73.22 +/- 0.83 |
-| Role-aware binary/contrastive precursor | 74.79 +/- 0.84 | 73.02 +/- 1.09 |
-| Species-role hierarchical precursor | 75.42 +/- 2.59 | 73.41 +/- 2.40 |
-| Coupled residual HRGV | 76.48 +/- 0.23 | 74.59 +/- 0.34 |
-| RSG-HRGV | 76.45 +/- 0.98 | 74.76 +/- 0.90 |
-
-The table places the existing method within its development sequence; it does not isolate the effect of regret supervision relative to ordinary CNN training. Historical notes state matched settings within the earlier comparisons, but complete per-run training provenance has not been recovered. The original plain-CNN runs did not retain per-image predictions according to the HRGV experiment record, so no retrospective paired image-level interval is asserted for those rows. Seed standard deviations alone do not test a difference. The evidential basis for the routing contribution remains the matched comparisons in Tables 1-3, whose overall classification intervals include zero. Supplementary Note S6 provides the source map and the limits of this baseline overview.
+Descriptive stratification by the local upper bound separated low- and high-regret samples. This is a mechanism diagnostic because the bound already contains the gate deviation and expert gap; it is not an independent discovery of a new error class. Fixed-expert equal-weight substitutions produced inconsistent NLL directions across nine archived comparisons, and fixed-expert gate retraining did not establish a stable overall advantage. In a separate out-of-sample routing confirmation, NLL decreased by 0.014040 nat relative to equal weights but target recall decreased by 2.476 percentage points, exceeding its preset one-point harm limit. That candidate was not promoted into the main method. These negative results constrain attribution and are retained in Supplementary Note S1 and the development archive.
 
 ## 4. Discussion
 
 The central finding is a separation between routing quality and classification quality. Soft supervision from true-class expert losses lowered the defined routing regret across the fixed split, photographer holdout and a second backbone. Yet accuracy and macro F1 did not show a stable paired improvement. A method paper on this result should explain what its mechanism controls, rather than describe every lower intermediate loss as better mineral recognition.
 
-Three observations help interpret this separation. First, the two experts disagreed in class on only a small fraction of images. For fixed endpoints that predict the same unique class, scalar convex fusion cannot change that class; Supplementary Note S3 states the corresponding finite-sample capacity bound. Second, the oracle is defined by true-class probability rather than argmax correctness, so improved oracle agreement need not create a correct classification. Third, verifiers modify the fused posterior afterwards and can trade reduced interference acceptance for lost target recall. Consequently, pre-verification routing and final role decisions require separate reporting.
+Three observations help interpret this separation. First, the two experts disagreed in class on only a small fraction of images. For fixed endpoints that predict the same unique class, scalar convex fusion cannot change that class; Section 2.5.3 states the corresponding finite-sample capacity bound. Second, the oracle is defined by true-class probability rather than argmax correctness, so improved oracle agreement need not create a correct classification. Third, verifiers modify the fused posterior afterwards and can trade reduced interference acceptance for lost target recall. Consequently, pre-verification routing and final role decisions require separate reporting.
 
 Theoretical analysis adds explanatory precision but not a general guarantee. The exact decomposition identifies the relevant probability geometry. The sigmoid bound explains the soft target, and stop-gradient specifies which optimization path is isolated. Their mathematical validity is distinct from the empirical value of the selected weight, the capacity of a shared gate to learn samplewise targets, and the novelty of the overall construction. The conditional population counterexample further rules out a universal equivalence between soft-target supervision and fused NLL minimization. We therefore do not claim a new convergence, calibration or generalization theorem.
 
@@ -310,7 +439,7 @@ RSG-HRGV-Net supplies explicit regret supervision for choosing between direct ro
 
 ## Supplementary Materials
 
-[Supplementary Notes S1-S6](supplementary_notes_en.md) provide batch loss definitions, supporting conditional analysis, the population counterexample, development limits, reproducibility gaps and historical baseline provenance. Linked Chinese records remain provenance material; a final journal upload must include self-contained supplementary files rather than depend on relative repository links.
+[Supplementary Notes S1-S3](supplementary_notes_en.md) contain supporting development diagnostics, reproducibility records and historical baseline provenance. The network equations, loss definitions and short conditional proofs are in Section 2; the analytical counterexample is in Appendix A of this same manuscript. Linked repository records provide an audit trail, while the supporting notes state the comparisons and their limitations directly.
 
 ## Author Contributions
 
@@ -332,6 +461,50 @@ The project repository contains code, image manifests, split records and archive
 
 [AUTHOR INPUT REQUIRED: actual conflicts and any funder role. Do not insert an unverified no-conflict declaration.]
 
+## Appendix A. Soft-Target BCE and Fused NLL Have Different Optima
+
+Fix $x$ and the expert vectors $a_y=p_d(y\mid x)$ and $b_y=p_m(y\mid x)$. Let $\pi_y$ be the true conditional label distribution, and let $t_y,w_y$ be the label-dependent soft target and weight from R11. For positive total weight, the population-ratio objective is
+
+$$
+Q_x(g)=\frac{\sum_y\pi_yw_y[-t_y\log g-(1-t_y)\log(1-g)]}
+{\sum_y\pi_yw_y}.
+\tag{A1}
+$$
+
+Writing $\mu_x=\sum_y\pi_yw_yt_y/\sum_y\pi_yw_y$ gives
+
+$$
+Q_x'(g)=\frac{g-\mu_x}{g(1-g)},\qquad g^*_{BCE}=\mu_x.
+\tag{A2}
+$$
+
+The minimizer is unique for $0<\mu_x<1$; all-zero weights impose no gate constraint. This population ratio is not, without further justification, the expectation of the random batch-normalized R12 loss. Meanwhile,
+
+$$
+R_x(g)=-\sum_y\pi_y\log[b_y+g(a_y-b_y)],\qquad
+R_x'(g)=-\sum_y\frac{\pi_y(a_y-b_y)}{b_y+g(a_y-b_y)}.
+\tag{A3}
+$$
+
+The two optimality conditions generally differ. The existing four-role counterexample uses
+
+$$
+\pi=(.4,.4,.1,.1),\quad a=(.72,.08,.1,.1),\quad b=(.48,.32,.1,.1),
+\quad T_r=.2,\quad T_w=.5.
+\tag{A4}
+$$
+
+Its archived $g^*_{BCE}$ is 0.3567875763. For $g\in[0,1]$, the first two fused probabilities are $p_1=.48+.24g$ and $p_2=.32-.24g$, with $p_1>p_2$. Therefore
+
+$$
+R_x'(g)=.096(1/p_2-1/p_1)>0,
+\tag{A5}
+$$
+
+and the fused-NLL minimum is at $g^*_{NLL}=0$, not $g^*_{BCE}$. Archived NLL values are 1.2098784019 and 1.2687837736 nat, respectively, a difference of 0.0589053717 nat. These numbers are transcribed from the existing [theory appendix](../theoretical_appendix.md), not recomputed for this translation. The derivative proves the optimum; the previously archived grid check is only a numerical cross-check.
+
+This counterexample excludes an unconditional NLL-consistency claim for the isolated soft-target objective. It does not identify the true mineral-image conditional distribution or show that the full multi-loss network must degrade. Changing the supervision split alone cannot remove the algebraic non-equivalence.
+
 ## References
 
 1. Wu, B.; Ji, X.; He, M.; Yang, M.; Zhang, Z.; Chen, Y.; Wang, Y.; Zheng, X. Mineral Identification Based on Multi-Label Image Classification. *Minerals* **2022**, *12*, 1338. https://doi.org/10.3390/min12111338.
@@ -344,5 +517,6 @@ The project repository contains code, image manifests, split records and archive
 8. Dann, C.; Mansour, Y.; Marinov, T.V.; Mohri, M. Principled Model Routing for Unknown Mixtures of Source Domains. *Advances in Neural Information Processing Systems* **2025**, *38*. https://doi.org/10.52202/085713-1356.
 9. Tan, M.; Le, Q. EfficientNet: Rethinking Model Scaling for Convolutional Neural Networks. *Proceedings of Machine Learning Research* **2019**, *97*, 6105-6114. https://proceedings.mlr.press/v97/tan19a.html.
 10. He, K.; Zhang, X.; Ren, S.; Sun, J. Deep Residual Learning for Image Recognition. In *Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR)*; **2016**; pp. 770-778. https://openaccess.thecvf.com/content_cvpr_2016/html/He_Deep_Residual_Learning_CVPR_2016_paper.html.
-11. Lin, T.-Y.; Goyal, P.; Girshick, R.; He, K.; Dollár, P. Focal Loss for Dense Object Detection. In *Proceedings of the IEEE International Conference on Computer Vision (ICCV)*; **2017**; pp. 2980-2988. https://openaccess.thecvf.com/content_iccv_2017/html/Lin_Focal_Loss_for_ICCV_2017_paper.html.
-12. Loshchilov, I.; Hutter, F. Decoupled Weight Decay Regularization. In *Proceedings of the International Conference on Learning Representations (ICLR)*; **2019**. https://openreview.net/forum?id=Bkg6RiCqY7. Author version: https://arxiv.org/abs/1711.05101.
+11. Niculae, V.; Blondel, M. A Regularized Framework for Sparse and Structured Neural Attention. *Advances in Neural Information Processing Systems* **2017**, *30*. https://proceedings.neurips.cc/paper_files/paper/2017/file/2d1b2a5ff364606ff041650887723470-Paper.pdf.
+12. Lin, T.-Y.; Goyal, P.; Girshick, R.; He, K.; Dollár, P. Focal Loss for Dense Object Detection. In *Proceedings of the IEEE International Conference on Computer Vision (ICCV)*; **2017**; pp. 2980-2988. https://openaccess.thecvf.com/content_iccv_2017/html/Lin_Focal_Loss_for_ICCV_2017_paper.html.
+13. Loshchilov, I.; Hutter, F. Decoupled Weight Decay Regularization. In *Proceedings of the International Conference on Learning Representations (ICLR)*; **2019**. https://openreview.net/forum?id=Bkg6RiCqY7. Author version: https://arxiv.org/abs/1711.05101.

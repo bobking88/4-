@@ -1,0 +1,38 @@
+{
+  "base_commit": "36d287bc3448f506516a5ef6b798b22e41ed0239",
+  "unchanged_old_main_equations": 15,
+  "relocated_supplement_equations": 16,
+  "unchanged_numeric_table_rows": 25,
+  "local_links_checked": 19,
+  "protected_files_unchanged": 3,
+  "references_in_order": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12",
+    "13"
+  ],
+  "documents": {
+    "manuscript_en": {
+      "sha256": "2066ab3b5af255ebb62b938529c5d482127c9d1961502a947a7efa5ecbe618f7",
+      "display_equations": 31,
+      "figures": 5,
+      "tables": 5
+    },
+    "supplementary_notes_en": {
+      "sha256": "1815b824d431e0117f9d3079ef901f0a7734d20ce8c53c0ef80e68525bb5d621",
+      "display_equations": 0,
+      "figures": 0,
+      "tables": 4
+    }
+  },
+  "scope": "Document consistency only; no model/data loading or scientific recomputation; visual QA recorded separately"
+}

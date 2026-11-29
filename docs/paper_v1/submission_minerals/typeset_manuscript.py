@@ -17,7 +17,7 @@ from docx.shared import Cm, Pt, RGBColor
 
 ROOT = Path(__file__).resolve().parent
 REPO = ROOT.parents[2]
-SOURCE_COMMIT = "8b6434bc881da5849332e4b18ca43cb9768ac1bf"
+SOURCE_REF = "codex/theory-aware-report"
 FILES = ("manuscript_en", "supplementary_notes_en")
 
 
@@ -31,7 +31,7 @@ def pandoc(executable, arguments, text=None):
     return run.stdout
 
 
-def transform(ast):
+def transform(ast, source_ref):
     title = ast["blocks"].pop(0)
     assert title["t"] == "Header"
     ast["meta"]["title"] = {"t": "MetaInlines", "c": title["c"][2]}
@@ -66,7 +66,7 @@ def transform(ast):
                     value["c"][0][2] += [["width", "16.9cm"]]
                 else:
                     value["c"][-1][0] = (
-                        "https://github.com/bobking88/4-/blob/" + SOURCE_COMMIT
+                        "https://github.com/bobking88/4-/blob/" + source_ref
                         + "/" + path.relative_to(REPO).as_posix()
                     )
         elif kind == "Str":
@@ -92,7 +92,7 @@ def style_document(path):
             style.font.color.rgb = RGBColor(0, 0, 0)
             style.paragraph_format.line_spacing = 1.10
             style.paragraph_format.space_after = Pt(6)
-    for name, size in (("Title", 17), ("Heading 1", 13), ("Heading 2", 11.5)):
+    for name, size in (("Title", 17), ("Heading 1", 13), ("Heading 2", 11.5), ("Heading 3", 10.5)):
         style = styles[name]
         style.font.name = "Times New Roman"
         style.font.size = Pt(size)
@@ -116,6 +116,10 @@ def style_document(path):
             paragraph.paragraph_format.keep_together = True
             for run in paragraph.runs:
                 run.font.size = Pt(9)
+    paragraphs = document.paragraphs
+    for current, following in zip(paragraphs, paragraphs[1:]):
+        if following._p.xpath("./m:oMathPara") and current.text.strip():
+            current.paragraph_format.keep_with_next = True
     for shape in document.inline_shapes:
         if shape.height > Cm(17):
             ratio = Cm(17) / shape.height
@@ -188,13 +192,14 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--pandoc", required=True)
     parser.add_argument("--output-dir", type=Path, required=True)
+    parser.add_argument("--source-ref", default=SOURCE_REF)
     args = parser.parse_args()
     args.output_dir.mkdir(parents=True, exist_ok=True)
-    evidence = {"source_commit": SOURCE_COMMIT, "documents": {}}
+    evidence = {"provenance_link_ref": args.source_ref, "source_identity": "Per-document SHA-256 below; link ref alone does not identify uncommitted sources", "documents": {}}
     for name in FILES:
         source = ROOT / (name + ".md")
         ast = json.loads(pandoc(args.pandoc, ["-f", "markdown-implicit_figures", "-t", "json", str(source)]))
-        ast, tags = transform(ast)
+        ast, tags = transform(ast, args.source_ref)
         target = args.output_dir / (name + ".docx")
         pandoc(args.pandoc, ["-f", "json", "-t", "docx", "-s", "-o", str(target)], json.dumps(ast))
         details = style_document(target)

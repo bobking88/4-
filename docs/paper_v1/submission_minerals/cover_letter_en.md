@@ -1,6 +1,6 @@
 # Cover Letter Working Draft
 
-Status: author review required; not for submission in its present form. Prepared against the manuscript archived at `cc7b54a`. Author identities, submission history, declarations and authorization remain unconfirmed. Bracketed fields must be resolved by the authors, not inferred from the repository.
+Status: author review required; not for submission in its present form. Originally prepared against `cc7b54a`; document-placement wording updated for the `word_integrated_20261126` manuscript. Scientific claims and numerical results are unchanged. Author identities, submission history, declarations and authorization remain unconfirmed. Bracketed fields must be resolved by the authors, not inferred from the repository.
 
 ---
 
@@ -14,7 +14,7 @@ The study addresses a specific question in mineral-image recognition: does selec
 
 Our contribution is an explicit, testable link between routing supervision and the quantity it controls. Conditional analysis decomposes routing regret into gate deviation and expert probability separation. It also explains limits on translating a lower routing loss into higher classification accuracy. Matched three-seed comparisons show a routing-regret difference of -0.0177 nat on the fixed split, with a 95% paired cluster-bootstrap interval of -0.0286 to -0.0069 nat. Reductions also occur under photographer holdout and with a second backbone. Stable overall accuracy and macro-F1 gains are not established; this distinction is central to the paper rather than omitted from its interpretation.
 
-The manuscript is intended for readers studying mineral data and visual recognition methods. It complements species classification, multi-label recognition and feature-fusion studies by examining evidence selection and its failure modes. We do not claim a new convolutional backbone, a general convergence theorem or validated industrial sorting performance. The supplement provides loss definitions, conditional proofs, negative diagnostics and an explicit account of historical reproducibility gaps.
+The manuscript is intended for readers studying mineral data and visual recognition methods. It complements species classification, multi-label recognition and feature-fusion studies by examining evidence selection and its failure modes. We do not claim a new convolutional backbone, a general convergence theorem or validated industrial sorting performance. The main text presents the network, loss definitions, derivations and short conditional proofs; Appendix A in the same manuscript provides the population-objective counterexample. The supplement retains negative diagnostics and an explicit account of historical reproducibility gaps.
 
 [AUTHOR CONFIRMATION REQUIRED: establish whether this manuscript or overlapping content has been published or is currently under consideration by another journal; insert an accurate declaration only after checking.]
 
@@ -36,4 +36,4 @@ This is a letter draft, not evidence of submission or author consent. Funding, C
 
 The journal currently allows free-format initial submissions; using an official template is not a prerequisite to this working draft. Its cover-letter requirements and scope were checked on 24 November 2026: [Instructions for Authors](https://www.mdpi.com/journal/minerals/instructions), [Aims and Scope](https://www.mdpi.com/journal/minerals/about). This scope-based rationale is not an editorial assurance of suitability or acceptance.
 
-The manuscript and supplement retain the limitations on test-set exposure, source-domain transfer, three-seed inference and incomplete historical configuration records. This letter neither resolves those limitations nor adds new scientific evidence. The source manuscript, DOCX files, formal technical report, experiment code and protocols are unchanged by this addition.
+The manuscript and supplement retain the limitations on test-set exposure, source-domain transfer, three-seed inference and incomplete historical configuration records. This letter neither resolves those limitations nor adds new scientific evidence. The current integration changes manuscript organization and presentation only; the formal technical report, experiment code and protocols remain unchanged.

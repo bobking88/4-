@@ -1,0 +1,56 @@
+{
+  "provenance_link_ref": "codex/theory-aware-report",
+  "source_identity": "Per-document SHA-256 below; link ref alone does not identify uncommitted sources",
+  "documents": {
+    "manuscript_en": {
+      "tables": 5,
+      "figures": 5,
+      "editable_math_objects": 144,
+      "display_math_paragraphs": 31,
+      "equation_tags": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6",
+        "R7",
+        "R8",
+        "R8a",
+        "R9",
+        "R9a",
+        "R9b",
+        "R9c",
+        "R9d",
+        "R9e",
+        "R10",
+        "R11",
+        "R12",
+        "T1",
+        "T2",
+        "T3",
+        "T4",
+        "T5",
+        "T6",
+        "T7",
+        "T8",
+        "A1",
+        "A2",
+        "A3",
+        "A4",
+        "A5"
+      ],
+      "source_sha256": "c60b1c5a89aca3c8f63763f3923e641a60aa59f20c669557e7a94917ce57e1af",
+      "docx_sha256": "2066ab3b5af255ebb62b938529c5d482127c9d1961502a947a7efa5ecbe618f7"
+    },
+    "supplementary_notes_en": {
+      "tables": 4,
+      "figures": 0,
+      "editable_math_objects": 2,
+      "display_math_paragraphs": 0,
+      "equation_tags": [],
+      "source_sha256": "5a72b6e2ee77edeb288009c06066e6907efaaefd548d9aba54d0bb30b356a097",
+      "docx_sha256": "1815b824d431e0117f9d3079ef901f0a7734d20ce8c53c0ef80e68525bb5d621"
+    }
+  }
+}
