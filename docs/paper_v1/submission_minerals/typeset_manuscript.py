@@ -133,7 +133,10 @@ def style_document(path):
             for _ in range(count):
                 table._tbl.tblGrid.append(OxmlElement("w:gridCol"))
         table.autofit = False
+        keep_short_result_table = table.rows[0].cells[0].text in {"Model or training strategy", "Configuration"}
         widths = ([2.5] + [14.7 / (count - 1)] * (count - 1)) if count >= 7 else [17.2 / count] * count
+        if [cell.text for cell in table.rows[0].cells] == ["Role", "Mineral label", "Train", "Validation", "Test", "Total"]:
+            widths = [1.2, 4.0, 3.0, 3.0, 3.0, 3.0]
         props = table._tbl.tblPr
         borders = OxmlElement("w:tblBorders")
         for edge in ("top", "left", "bottom", "right", "insideH", "insideV"):
@@ -167,7 +170,7 @@ def style_document(path):
                     paragraph.alignment = WD_ALIGN_PARAGRAPH.LEFT if cell_index == 0 or narrative else WD_ALIGN_PARAGRAPH.CENTER
                     paragraph.paragraph_format.space_after = Pt(3)
                     paragraph.paragraph_format.line_spacing = 1.0
-                    if row_index == 0:
+                    if row_index == 0 or (keep_short_result_table and row_index < len(table.rows) - 1):
                         paragraph.paragraph_format.keep_with_next = True
                     for run in paragraph.runs:
                         run.font.size = Pt(9 if count >= 7 else 9.5)

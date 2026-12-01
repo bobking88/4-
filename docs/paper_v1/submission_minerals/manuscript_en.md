@@ -1,12 +1,12 @@
 # Regret-Supervised Cross-Granularity Routing for Visual Role Recognition of Vanadium-Titanium-Related Minerals
 
-> English submission working draft, integrated 26 November 2026. Provisional target: Minerals, Article. Key derivations and short proofs are in the main text; Appendix A is part of this same manuscript. Author metadata, historical implementation gaps and final author approval remain open in [README](README.md). No new experiment is introduced and the official technical report is unchanged.
+> English submission working draft, integrated 26 November 2026; dataset and archived mechanism presentation revised 30 November 2026. Provisional target: Minerals, Article. Key derivations and short proofs are in the main text; Appendix A is part of this same manuscript. Author metadata, historical implementation gaps and final author approval remain open in [README](README.md). No new experiment is introduced and the official technical report is unchanged. The proposed specimen plate is deferred pending image-publication permission.
 
 **Authors:** [AUTHOR INPUT REQUIRED: names, order, affiliations, corresponding author and email]
 
 ## Abstract
 
-Public mineral photographs contain heterogeneous backgrounds and visually similar minerals, making the reliability of classification evidence difficult to assess. We study cross-granularity routing for four visual proxy roles using 8,529 images with seventeen mineral-species labels. A Regret-Supervised Hierarchical Risk-Gated Verification Network (RSG-HRGV-Net) combines a direct role expert with a species-to-role expert. Training-time expert loss differences supply soft routing targets, while two verifiers regulate target acceptance. Conditional analysis relates routing regret to gate deviation and expert probability separation and distinguishes routing improvement from classification improvement. Against a matched reference, three-seed experiments reduced mean routing regret by 0.0177 nat (95% paired cluster-bootstrap interval: -0.0286 to -0.0069). The reduction persisted under photographer holdout (-0.0353 nat) and a ResNet50 backbone (-0.0333 nat). Fixed-split accuracy was 76.45% and macro F1 was 74.76%, but their paired differences did not establish stable overall classification gains. Component analyses exposed trade-offs between interference rejection and target recall. These results support a bounded routing mechanism for public specimen images, rather than a new convolutional backbone or validated industrial sorting performance.
+Public mineral photographs contain heterogeneous backgrounds and visually similar minerals, making the reliability of classification evidence difficult to assess. We study cross-granularity routing for four visual proxy roles using 8,529 images with seventeen mineral-label categories. A Regret-Supervised Hierarchical Risk-Gated Verification Network (RSG-HRGV-Net) combines a direct role expert with a species-to-role expert. Training-time expert loss differences supply soft routing targets, while two verifiers regulate target acceptance. Conditional analysis relates routing regret to gate deviation and expert probability separation and distinguishes routing improvement from classification improvement. Against a matched reference, three-seed experiments reduced mean routing regret by 0.0177 nat (95% paired cluster-bootstrap interval: -0.0286 to -0.0069). The reduction persisted under photographer holdout (-0.0353 nat) and a ResNet50 backbone (-0.0333 nat). Fixed-split accuracy was 76.45% and macro F1 was 74.76%, but their paired differences did not establish stable overall classification gains. Component analyses exposed trade-offs between interference rejection and target recall. These results support a bounded routing mechanism for public specimen images, rather than a new convolutional backbone or validated industrial sorting performance.
 
 **Keywords:** mineral image recognition; vanadium-titanium-related minerals; hierarchical classification; mixture of experts; regret supervision; hard negatives
 
@@ -18,7 +18,7 @@ Public mineral-image studies already address several of these challenges. Wu et 
 
 Our question concerns evidence selection within one network. A classifier trained directly on coarse visual roles and a classifier trained on mineral species can induce different role probabilities for the same image. Which evidence should receive more weight, and does better evidence selection necessarily improve the final class prediction? Expert gating is not itself new: it is central to mixtures of experts [5]. Li et al. aggregate program representations at multiple granularities for high-level synthesis [6], whereas THOR-MoE uses task-guided and context-responsive routing for translation [7]. Dann et al. analyze routing under unknown mixtures of source domains [8]. Those settings differ from the label-conditioned, two-expert probability regret measured here; their guarantees do not transfer automatically to our model. The contribution here is the task-specific supervision and diagnosis of two semantic granularities, not the invention of experts, gates, or regret.
 
-We investigate a Regret-Supervised Hierarchical Risk-Gated Verification Network (RSG-HRGV-Net). A shared convolutional representation supports a direct four-role expert and a seventeen-species expert mapped into the same four-role space. The gate receives training-only soft targets derived from the experts' true-class losses. Two local verifiers and a neutral-zone posterior correction address target confusion with titanium-bearing and metallic-luster interference. We analyze the routing objective separately from the final classification objective.
+We investigate a Regret-Supervised Hierarchical Risk-Gated Verification Network (RSG-HRGV-Net). A shared convolutional representation supports a direct four-role expert and a seventeen-label mineral expert mapped into the same four-role space. The gate receives training-only soft targets derived from the experts' true-class losses. Two local verifiers and a neutral-zone posterior correction address target confusion with titanium-bearing and metallic-luster interference. We analyze the routing objective separately from the final classification objective.
 
 The study makes three bounded contributions. First, it organizes cross-granularity evidence and targeted verification in a shared network with explicit routing supervision. Second, it derives conditional relationships between routing regret, gate deviation and expert separation, together with limits on their classification implications. Third, it tests these mechanisms using matched three-seed comparisons, photographer holdout, a second convolutional backbone and component ablations. The main empirical finding is lower predefined routing regret; stable overall classification superiority and stronger network expressivity are not established.
 
@@ -26,9 +26,36 @@ The study makes three bounded contributions. First, it organizes cross-granulari
 
 ### 2.1. Images, Labels and Evaluation Protocols
 
-The dataset contains 8,529 public mineral-specimen images from the Mindat ecosystem. Seventeen species labels are mapped to four visual roles: target proxy minerals, titanium-bearing interference, gangue/waste-rock proxies, and metallic-luster interference. The target role includes ilmenite, titanomagnetite and ordinary magnetite proxy samples. Ordinary magnetite is not treated as confirmed titanomagnetite. These roles are fixed labels for this study, not universal economic or process-stage assignments; a mineral described as interference here may be valuable under another process.
+The study uses a project-curated collection of 8,529 public mineral-specimen images from the Mindat ecosystem, frozen as dataset_final_v1. It is not an independently established public benchmark. Table 1 lists all seventeen mineral-label categories, their four visual-role assignments and the fixed split counts. We retain the name "species expert" for the model branch, but its labels are operational dataset categories rather than a uniformly species-resolved mineralogical taxonomy; in particular, feldspar and pyroxene are broader labels.
 
-Source pages, photo identifiers, species names and screening decisions are retained. Exact duplicates and near-duplicates are grouped using SHA-256, Mindat photo identifiers and perceptual hashes. The fixed split contains 5,961 training, 1,284 validation and 1,284 test images, with duplicate groups confined to one split. Augmentation is applied only during training. Screening addresses unclear subjects, excessive mineral mixtures, severe blur or exposure problems, and unsuitable imaging modes. Residual ambiguity remains because a page label need not identify the only visible mineral. The audit trail does not establish that every image received expert mineralogical confirmation.
+The four roles distinguish target proxies (T; 1,661 images), titanium-bearing interference (Ti; 3,268), gangue/waste-rock proxies (G; 2,427), and metallic-luster interference (Met; 1,173). The two interference groups separate confusions involving titanium-bearing minerals and metallic appearance instead of merging all non-targets into one class. The gangue group supplies additional non-target appearance variation. These are fixed visual-task assignments, not universal economic values or process-stage decisions; minerals called interference or gangue here may have value in another context. Each mineral label maps to exactly one role, specifying the nonzero entries of the aggregation matrix in R3. Role membership is a study annotation, not a chemical measurement inferred from pixels.
+
+**Table 1.** Frozen mineral-label-to-role mapping and image counts, before training augmentation. T: target proxy; Ti: titanium-bearing interference; G: gangue/waste-rock proxy; Met: metallic-luster interference. Counts refer to images, not confirmed distinct physical specimens. The matrix columns follow the implementation's sorted label order; this table groups labels by role for readability.
+
+| Role | Mineral label | Train | Validation | Test | Total |
+|---|---|---:|---:|---:|---:|
+| T | ilmenite | 223 | 49 | 50 | 322 |
+| T | magnetite | 922 | 197 | 197 | 1316 |
+| T | titanomagnetite | 15 | 4 | 4 | 23 |
+| Ti | anatase | 833 | 179 | 179 | 1191 |
+| Ti | perovskite | 262 | 55 | 56 | 373 |
+| Ti | rutile | 951 | 204 | 204 | 1359 |
+| Ti | titanite | 241 | 52 | 52 | 345 |
+| G | calcite | 237 | 51 | 51 | 339 |
+| G | feldspar | 210 | 46 | 46 | 302 |
+| G | fluorapatite | 374 | 81 | 80 | 535 |
+| G | pyroxene | 343 | 74 | 74 | 491 |
+| G | quartz | 180 | 40 | 40 | 260 |
+| G | vesuvianite | 350 | 75 | 75 | 500 |
+| Met | chalcopyrite | 212 | 45 | 46 | 303 |
+| Met | goethite | 188 | 41 | 41 | 270 |
+| Met | hematite | 211 | 46 | 45 | 302 |
+| Met | pyrite | 209 | 45 | 44 | 298 |
+| All | 17 labels | 5961 | 1284 | 1284 | 8529 |
+
+The target role includes ilmenite, titanomagnetite and ordinary magnetite proxy samples. The initial catalogue contained 35 titanomagnetite-labelled images; 23 remain in the frozen dataset after duplicate/conflict screening, with only four in its test split. Ordinary magnetite contributes 1,316 target images and is not treated as confirmed titanomagnetite. Consequently, pooled target-role performance cannot establish reliable titanomagnetite-specific recognition or vanadium/titanium content prediction. The counts also expose substantial imbalance at both role and mineral-label levels; inverse-frequency training weights are defined in Section 2.4.1.
+
+Source-page links, photo identifiers, mineral labels and screening decisions are retained in the image catalogue. SHA-256, Mindat photo identifiers and perceptual hashes identify exact or near-duplicate groups; the fixed split contains 5,961 training, 1,284 validation and 1,284 test images, with recorded duplicate groups and photo identifiers confined to one split. This does not prove independence of all physical specimens, since different views may escape grouping. Augmentation is applied only during training and is not counted as additional source images. Screening addresses unclear subjects, excessive mineral mixtures, severe blur or exposure problems, and unsuitable imaging modes. The finalization record removes 32 excluded images and quarantines two expert-review cases from an 8,563-image pre-finalization split. Residual ambiguity remains because a page label need not identify the only visible mineral. The audit trail does not establish that every image received expert mineralogical confirmation.
 
 A separate photographer-holdout protocol uses 5,639 images with photographer metadata and splits them into 3,947/846/846 training/validation/test images. The 2,890 images without that field are excluded from this protocol. Photographer identities and duplicate-group identifiers do not overlap between splits. This tests transfer across photographic sources within the same image ecosystem, not across websites, mines or industrial installations.
 
@@ -333,11 +360,11 @@ Results report three-seed means and sample standard deviations. Paired effects a
 
 ### 3.1. Historical Baseline Context
 
-The archived development sequence provides context for the matched routing comparison (Table 1). All rows concern the same fixed public-image split and the same three seed identifiers, but the earlier models change supervision and architecture as well as the method. They are not single-component RSG ablations. The role-aware precursor adds a binary auxiliary head and targeted contrast; the hierarchical precursor also predicts mineral species and constrains agreement with the role head. Neither precursor contains the full HRGV routing and verification mechanism.
+The archived development sequence provides context for the matched routing comparison (Table 2). All rows concern the same fixed public-image split and the same three seed identifiers, but the earlier models change supervision and architecture as well as the method. They are not single-component RSG ablations. The role-aware precursor adds a binary auxiliary head and targeted contrast; the hierarchical precursor also predicts mineral species and constrains agreement with the role head. Neither precursor contains the full HRGV routing and verification mechanism.
 
 The weighted Focal Loss baseline adapts the modulating-loss formulation of Lin et al. [12] to the archived classification setting; it is not a new loss contribution. Earlier baseline summaries name AdamW, whose decoupled weight-decay formulation is due to Loshchilov and Hutter [13]. These citations identify established components, not the missing execution settings discussed in Section 2.6.
 
-**Table 1.** Historical fixed-split baseline overview. Entries are archived means +/- sample standard deviations across seeds 20260727, 20260728 and 20260729, in percent; 5,961/1,284/1,284 training/validation/test images. Only the first row uses ResNet50; all other rows use EfficientNet-B0. These are retrospective descriptive comparisons, not a newly harmonized benchmark or a claim of significant superiority. The matched HRGV/RSG pair is repeated from Table 2 for orientation.
+**Table 2.** Historical fixed-split baseline overview. Entries are archived means +/- sample standard deviations across seeds 20260727, 20260728 and 20260729, in percent; 5,961/1,284/1,284 training/validation/test images. Only the first row uses ResNet50; all other rows use EfficientNet-B0. These are retrospective descriptive comparisons, not a newly harmonized benchmark or a claim of significant superiority. The matched HRGV/RSG pair is repeated from Table 3 for orientation.
 
 | Model or training strategy | Accuracy | Macro F1 |
 |---|---:|---:|
@@ -349,14 +376,14 @@ The weighted Focal Loss baseline adapts the modulating-loss formulation of Lin e
 | Coupled residual HRGV | 76.48 +/- 0.23 | 74.59 +/- 0.34 |
 | RSG-HRGV | 76.45 +/- 0.98 | 74.76 +/- 0.90 |
 
-The table places the existing method within its development sequence; it does not isolate the effect of regret supervision relative to ordinary CNN training. Historical notes state matched settings within the earlier comparisons, but complete per-run training provenance has not been recovered. The original plain-CNN runs did not retain per-image predictions according to the HRGV experiment record, so no retrospective paired image-level interval is asserted for those rows. Seed standard deviations alone do not test a difference. The evidential basis for the routing contribution remains the matched comparisons in Tables 2-4, whose overall classification intervals include zero. Supplementary Note S3 provides the source map and the limits of this baseline overview.
+The table places the existing method within its development sequence; it does not isolate the effect of regret supervision relative to ordinary CNN training. Historical notes state matched settings within the earlier comparisons, but complete per-run training provenance has not been recovered. The original plain-CNN runs did not retain per-image predictions according to the HRGV experiment record, so no retrospective paired image-level interval is asserted for those rows. Seed standard deviations alone do not test a difference. The evidential basis for the routing contribution remains the matched comparisons in Tables 3-5, whose overall classification intervals include zero. Supplementary Note S3 provides the source map and the limits of this baseline overview.
 
 
 ### 3.2. Fixed-Split Routing and Final Classification
 
-RSG-HRGV reduced mean routing regret relative to matched HRGV, while overall classification differences remained uncertain (Table 2). The regret difference was -0.0177 nat, with a 95% interval of [-0.0286, -0.0069]. Accuracy, macro F1, target recall and the two interference-rate intervals crossed zero. Conditional probability-oracle agreement increased by 12.02 percentage points in the three-seed means, but this metric is not a direct count of classification corrections.
+RSG-HRGV reduced mean routing regret relative to matched HRGV, while overall classification differences remained uncertain (Table 3). The regret difference was -0.0177 nat, with a 95% interval of [-0.0286, -0.0069]. Accuracy, macro F1, target recall and the two interference-rate intervals crossed zero. Conditional probability-oracle agreement increased by 12.02 percentage points in the three-seed means, but this metric is not a direct count of classification corrections.
 
-**Table 2.** Fixed-split comparison. RSG: regret-supervised gating; HRGV: hierarchical risk-gated verification. Entries are mean +/- sample standard deviation across three seeds. Classification columns and oracle agreement are percentages; routing regret is in nat. T denotes the target proxy role; Ti and Met denote the two interference roles. Agreement is conditional on exactly one expert being classification-correct.
+**Table 3.** Fixed-split comparison. RSG: regret-supervised gating; HRGV: hierarchical risk-gated verification. Entries are mean +/- sample standard deviation across three seeds. Classification columns and oracle agreement are percentages; routing regret is in nat. T denotes the target proxy role; Ti and Met denote the two interference roles. Agreement is conditional on exactly one expert being classification-correct.
 
 | Method | Accuracy | Macro F1 | Target recall | Ti to T | Met to T | Probability-oracle agreement | Routing regret / nat |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -371,9 +398,9 @@ The direct expert, mapped expert and final RSG output obtained fixed-split mean 
 
 ### 3.3. Photographer Holdout and Backbone Portability
 
-Under photographer holdout, routing regret decreased by 0.0353 nat, with a 95% interval of [-0.0475, -0.0217] (Tables 3 and 4). Macro F1 and target recall increased in mean, but their intervals crossed zero. Metallic-interference acceptance increased from 11.88% to 14.19%, illustrating that a routing improvement does not imply uniformly better role decisions.
+Under photographer holdout, routing regret decreased by 0.0353 nat, with a 95% interval of [-0.0475, -0.0217] (Tables 4 and 5). Macro F1 and target recall increased in mean, but their intervals crossed zero. Metallic-interference acceptance increased from 11.88% to 14.19%, illustrating that a routing improvement does not imply uniformly better role decisions.
 
-**Table 3.** Photographer-holdout comparison. Units and aggregation match Table 2; its three formal seeds differ from the fixed-split protocol as specified in Section 2.1.
+**Table 4.** Photographer-holdout comparison. Units and aggregation match Table 3; its three formal seeds differ from the fixed-split protocol as specified in Section 2.1.
 
 | Method | Accuracy | Macro F1 | Target recall | Ti to T | Met to T | Probability-oracle agreement | Routing regret / nat |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -382,7 +409,7 @@ Under photographer holdout, routing regret decreased by 0.0353 nat, with a 95% i
 
 The matched ResNet50 comparison reproduced the direction of the routing effect, with a difference of -0.0333 nat and a 95% interval of [-0.0486, -0.0198]. This is evidence for the mechanism on a second convolutional backbone, not proof of performance gains on arbitrary architectures. Across separately trained models, the reference expert probabilities also change; these effect sizes do not isolate a fixed-expert gate improvement or directly measure absolute NLL improvement.
 
-**Table 4.** Mean routing-regret differences, RSG minus matched HRGV. Each protocol has three seeds. These protocol-specific estimates are not pooled into a common effect.
+**Table 5.** Mean routing-regret differences, RSG minus matched HRGV. Each protocol has three seeds. These protocol-specific estimates are not pooled into a common effect.
 
 | Protocol | Difference / nat | 95% paired interval / nat | Bootstrap resamples |
 |---|---:|---|---:|
@@ -396,9 +423,9 @@ The matched ResNet50 comparison reproduced the direction of the routing effect, 
 
 ### 3.4. Component Contributions and Trade-offs
 
-The HRGV ablations distinguish evidence organization from verification effects (Table 5). Removing the role-aware contrast term reduced mean accuracy and macro F1. For complete HRGV minus this ablation, paired differences were 1.09 percentage points in accuracy (95% interval [0.08, 2.15]) and 1.08 points in macro F1 ([0.12, 2.06]). This supports that component in the tested configuration, not superiority of all role-aware losses over every general hard-example loss.
+The HRGV ablations distinguish evidence organization from verification effects (Table 6). Removing the role-aware contrast term reduced mean accuracy and macro F1. For complete HRGV minus this ablation, paired differences were 1.09 percentage points in accuracy (95% interval [0.08, 2.15]) and 1.08 points in macro F1 ([0.12, 2.06]). This supports that component in the tested configuration, not superiority of all role-aware losses over every general hard-example loss.
 
-**Table 5.** Existing HRGV component ablations on the fixed split. Values are mean +/- sample standard deviation, in percent. This table concerns the HRGV reference family, not RSG-specific component replacements.
+**Table 6.** Existing HRGV component ablations on the fixed split. Values are mean +/- sample standard deviation, in percent. This table concerns the HRGV reference family, not RSG-specific component replacements.
 
 | Configuration | Accuracy | Macro F1 | Target recall | Ti to T | Met to T |
 |---|---:|---:|---:|---:|---:|
@@ -416,6 +443,12 @@ RSG-specific replacements further qualify the routing claim. Replacing soft targ
 ### 3.5. Formula Checks and Negative Diagnostics
 
 Nine previously archived checkpoint replays, spanning three protocols and 10,242 image evaluations, checked the exact decomposition, regret upper bound and soft-target bound. With a float32 probability floor of $1.19\times10^{-7}$ and tolerance $2\times10^{-6}$, their maximum residuals were $8.44\times10^{-7}$, $9.41\times10^{-8}$ and $5.94\times10^{-8}$, respectively, with zero violations. The ResNet50 subset covered 3,852 evaluations. Repeated image evaluations are not 10,242 independent physical specimens. These checks corroborate numerical implementation of the conditional formulas; they do not prove novelty or statistical effectiveness.
+
+Figure 6 connects these conditional statements to the archived diagnostic strata. The local T1 upper bound is close to mean observed regret in the lower strata and becomes looser in the upper stratum. Ranking by the expert log-probability margin yields decreasing soft-target deviation, as specified by T2. These trends describe the quantities used to construct the strata; they are not independent evidence that the ranking predicts unseen error or that RSG improves classification. In particular, the right panel concerns the analytically constructed target $g^*$, not the learned gate $g(x)$ or its calibration.
+
+![Figure 6. Archived stratified diagnostics of the T1 and T2 bounds.](dataset_materials_20261130/rsg_mechanism_diagnostics.png)
+
+**Figure 6.** Descriptive diagnostics from nine archived RSG checkpoint replays, re-plotted without new inference or regrouping. (a) Mean routing regret and local upper bound $B_i^{loc}=\delta_i d_i/\min(a_i,b_i)$, ranked by that bound; the vertical axis is logarithmic and measured in nat. (b) Mean soft-target deviation $|g^*-g_o|$ and its exponential bound, ranked by $|\log a-\log b|$; both are dimensionless. Each panel uses its own protocol-specific thirds, so the memberships need not coincide. Each third contains 1,284 image evaluations for the fixed split, 846 for photographer holdout and 1,284 for ResNet50, pooled across three runs per protocol. Points are archived descriptive means, not seed-level uncertainty estimates; connecting lines guide reading and no confidence intervals are implied. The fixed and ResNet50 protocols reuse the same test-image cohort. The figure illustrates conditional numerical relationships, not a new performance comparison or generalization guarantee.
 
 Descriptive stratification by the local upper bound separated low- and high-regret samples. This is a mechanism diagnostic because the bound already contains the gate deviation and expert gap; it is not an independent discovery of a new error class. Fixed-expert equal-weight substitutions produced inconsistent NLL directions across nine archived comparisons, and fixed-expert gate retraining did not establish a stable overall advantage. In a separate out-of-sample routing confirmation, NLL decreased by 0.014040 nat relative to equal weights but target recall decreased by 2.476 percentage points, exceeding its preset one-point harm limit. That candidate was not promoted into the main method. These negative results constrain attribution and are retained in Supplementary Note S1 and the development archive.
 

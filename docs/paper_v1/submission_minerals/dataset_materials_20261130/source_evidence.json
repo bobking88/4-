@@ -1,0 +1,150 @@
+{
+  "input_sha256": {
+    "数据集/dataset_final_v1/dataset_split_manifest_v1_0.csv": "67ae8eed6c8083db290195050457c7904641524581d0d7b739f227ad65976b59",
+    "数据集/dataset_audit/dataset_master_manifest.csv": "366eaecae195441a7d730e34039f17233be5758f93f5cdff4bff61d9df76ca9e",
+    "outputs/business_metrics/rsg_hrgv/gate_reliability/b1_local_bound_strata.csv": "a7833b057f7b0c38d7c5ed31467087f0ac1b979b6e037d5b54c3f5e9ee4b6e26",
+    "outputs/business_metrics/rsg_hrgv/gate_reliability/b2_margin_strata.csv": "e564183e60d2cd26105bf695457e6a0cd85d2237bb8a298fd457dbf3d269e1cf"
+  },
+  "dataset": {
+    "images": 8529,
+    "mineral_labels": 17,
+    "by_role": {
+      "target_mineral": 1661,
+      "gangue_negative": 2427,
+      "metallic_hard_negative": 1173,
+      "ti_bearing_negative": 3268
+    },
+    "by_split": {
+      "train": 5961,
+      "val": 1284,
+      "test": 1284
+    },
+    "titanomagnetite_catalogued": 35,
+    "titanomagnetite_final": 23,
+    "group_leakage_count": 0,
+    "photo_id_leakage_count": 0,
+    "sample_plate": "deferred_by_user: no publication authorization; no photos read or republished"
+  },
+  "figure": {
+    "width_cm": 17.2,
+    "height_cm": 9.8,
+    "base_font_pt": 8,
+    "source_rows": [
+      9,
+      9
+    ],
+    "plotted_series": [
+      {
+        "protocol": "fixed",
+        "field": "mean_routing_regret_nll",
+        "values": [
+          0.00038083804515815265,
+          0.015210775564558144,
+          0.22702155749362857
+        ]
+      },
+      {
+        "protocol": "fixed",
+        "field": "mean_b1_local_bound",
+        "values": [
+          0.0003814622695558738,
+          0.015899629484868054,
+          0.6834818457671654
+        ]
+      },
+      {
+        "protocol": "photographer_holdout",
+        "field": "mean_routing_regret_nll",
+        "values": [
+          0.0014064499165242436,
+          0.02522824273717726,
+          0.2206561515288291
+        ]
+      },
+      {
+        "protocol": "photographer_holdout",
+        "field": "mean_b1_local_bound",
+        "values": [
+          0.0014139810453972675,
+          0.026798968345056785,
+          0.592420590347851
+        ]
+      },
+      {
+        "protocol": "resnet50_portability",
+        "field": "mean_routing_regret_nll",
+        "values": [
+          0.00012735578607616356,
+          0.00886321246082354,
+          0.24624220864713842
+        ]
+      },
+      {
+        "protocol": "resnet50_portability",
+        "field": "mean_b1_local_bound",
+        "values": [
+          0.00012741402778946993,
+          0.009125675407332742,
+          1.0729787986967647
+        ]
+      },
+      {
+        "protocol": "fixed",
+        "field": "mean_soft_hard_deviation",
+        "values": [
+          0.4989544250929838,
+          0.45994173568264346,
+          0.13978601484481315
+        ]
+      },
+      {
+        "protocol": "fixed",
+        "field": "mean_b2_bound",
+        "values": [
+          0.9958390751074867,
+          0.8585669630066142,
+          0.18881260881968165
+        ]
+      },
+      {
+        "protocol": "photographer_holdout",
+        "field": "mean_soft_hard_deviation",
+        "values": [
+          0.49622479130472136,
+          0.43422363980301165,
+          0.13380503592725534
+        ]
+      },
+      {
+        "protocol": "photographer_holdout",
+        "field": "mean_b2_bound",
+        "values": [
+          0.9851414839783459,
+          0.7771679873152422,
+          0.17329596482245255
+        ]
+      },
+      {
+        "protocol": "resnet50_portability",
+        "field": "mean_soft_hard_deviation",
+        "values": [
+          0.4996730756490401,
+          0.47765820055642977,
+          0.1421183124583403
+        ]
+      },
+      {
+        "protocol": "resnet50_portability",
+        "field": "mean_b2_bound",
+        "values": [
+          0.9986942972854429,
+          0.9182004171935446,
+          0.20218684507419643
+        ]
+      }
+    ],
+    "claim": "Archived descriptive strata illustrate conditional T1/T2 bounds, not new performance evidence",
+    "aggregation": "Existing protocol-level strata means; no new grouping, estimates, intervals or model replay"
+  },
+  "scope": "Metadata counting and archived-aggregate drawing only; no images, predictions, weights or model imports"
+}

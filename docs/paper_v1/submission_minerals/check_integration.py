@@ -1,6 +1,8 @@
 """Static document checks only; never load scientific data or project modules."""
 
 from collections import Counter
+import argparse
+import csv
 import hashlib
 import json
 from pathlib import Path
@@ -32,6 +34,10 @@ def equations(text):
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--dataset-revision", action="store_true")
+    args = parser.parse_args()
+    output_dir = ROOT / ("word_dataset_20261130" if args.dataset_revision else "word_integrated_20261126")
     paper = (ROOT / "manuscript_en.md").read_text(encoding="utf-8")
     supplement = (ROOT / "supplementary_notes_en.md").read_text(encoding="utf-8")
     original, original_supp = old("manuscript_en.md"), old("supplementary_notes_en.md")
@@ -44,9 +50,25 @@ def main():
     for source, destination in mapping.items():
         assert old_supp_eq[source] == current[destination], destination
     rows = lambda text: Counter(line for line in text.splitlines() if line.startswith("|") and line.endswith("|") and line.count("|") >= 4 and re.search(r"\d", line))
-    assert rows(paper) == rows(original), "Changed numeric result table"
-    assert re.findall(r"\*\*Table (\d)\.", paper) == list("12345")
-    assert re.findall(r"\*\*Figure (\d)\.", paper) == list("12345")
+    result_text = paper.split("## 3. Results\n", 1)[1] if args.dataset_revision else paper
+    assert rows(result_text) == rows(original), "Changed numeric result table"
+    expected_count = 6 if args.dataset_revision else 5
+    expected_numbers = [str(n) for n in range(1, expected_count + 1)]
+    assert re.findall(r"\*\*Table (\d)\.", paper) == expected_numbers
+    assert re.findall(r"\*\*Figure (\d)\.", paper) == expected_numbers
+    dataset_rows = []
+    if args.dataset_revision:
+        materials = ROOT / "dataset_materials_20261130"
+        assert (materials / "dataset_table.md").read_text(encoding="utf-8").strip() in paper
+        with (materials / "dataset_counts.csv").open(encoding="utf-8", newline="") as handle:
+            dataset_rows = list(csv.reader(handle))
+        dataset_rows.append(["All", "17 labels", "5961", "1284", "1284", "8529"])
+        evidence = json.loads((materials / "source_evidence.json").read_text(encoding="utf-8"))
+        for relative, expected in evidence["input_sha256"].items():
+            assert hashlib.sha256((REPO / relative).read_bytes()).hexdigest() == expected, relative
+        for name in ("b1_local_bound_strata.csv", "b2_margin_strata.csv"):
+            assert (materials / name).read_bytes() == (REPO / "outputs/business_metrics/rsg_hrgv/gate_reliability" / name).read_bytes()
+        assert "Main Table 2" in supplement and "main Table 3" in supplement
     body, references = paper.split("## References\n", 1)
     citations = list(dict.fromkeys(re.findall(r"\[(\d+)\]", body)))
     assert citations == [str(n) for n in range(1, 14)], citations
@@ -64,13 +86,20 @@ def main():
         REPO / "docs/paper_v1/manuscript_core_draft.md": "88f45c8dd1d91249aadf65459cbbade5c032567bf4b36892a276ad4432375bf3",
     }
     report = "结题/基于深度学习的钒钛矿相关矿物图像识别方法研究_技术报告（正式版）.docx"
-    for base in (REPO, REPO.parents[1]):
-        protected[base / report] = "5c34b503034ad674563f68ba744996b267c307a83df624f4c9b9d0c39bd9774e"
+    archived_report_hash = "5c34b503034ad674563f68ba744996b267c307a83df624f4c9b9d0c39bd9774e"
+    protected[REPO / report] = archived_report_hash
+    workspace_report = REPO.parents[1] / report
+    workspace_hash = hashlib.sha256(workspace_report.read_bytes()).hexdigest()
+    if args.dataset_revision:
+        # Preserve the independently updated workspace copy, not the old archive.
+        assert workspace_hash == "df9ea27fa81a1f672b8169e7cfd4d31ff28ff24f6bceb699e421a2655ffc8cdc"
+    else:
+        protected[workspace_report] = archived_report_hash
     for path, expected in protected.items():
         assert hashlib.sha256(path.read_bytes()).hexdigest() == expected, path
     docs = {}
     for stem in ("manuscript_en", "supplementary_notes_en"):
-        path = ROOT / "word_integrated_20261126" / (stem + ".docx")
+        path = output_dir / (stem + ".docx")
         document = Document(path)
         display = document._element.xpath(".//m:oMathPara")
         expected_tags = list(current) if stem == "manuscript_en" else []
@@ -79,9 +108,18 @@ def main():
         if stem == "manuscript_en":
             paragraphs = [p.text for p in document.paragraphs]
             assert any(p.startswith("Appendix A.") for p in paragraphs)
+            assert len(document.tables) == len(document.inline_shapes) == expected_count
+            if dataset_rows:
+                assert [[c.text for c in row.cells] for row in document.tables[0].rows] == dataset_rows
+        else:
+            assert len(document.tables) == 4 and not document.inline_shapes
+        build = json.loads((output_dir / "build_evidence.json").read_text(encoding="utf-8"))["documents"][stem]
+        assert build["source_sha256"] == hashlib.sha256((ROOT / (stem + ".md")).read_bytes()).hexdigest()
+        assert build["docx_sha256"] == hashlib.sha256(path.read_bytes()).hexdigest()
         docs[stem] = {"sha256": hashlib.sha256(path.read_bytes()).hexdigest(), "display_equations": len(display), "figures": len(document.inline_shapes), "tables": len(document.tables)}
-    result = {"base_commit": BASE, "unchanged_old_main_equations": len(old_main_eq), "relocated_supplement_equations": len(mapping)+5, "unchanged_numeric_table_rows": sum(rows(paper).values()), "local_links_checked": len(links), "protected_files_unchanged": len(protected), "references_in_order": citations, "documents": docs, "scope": "Document consistency only; no model/data loading or scientific recomputation; visual QA recorded separately"}
-    output = ROOT / "word_integrated_20261126" / "static_checks.json"
+    result = {"base_commit": BASE, "dataset_revision": args.dataset_revision, "dataset_rows_checked": len(dataset_rows), "unchanged_old_main_equations": len(old_main_eq), "relocated_supplement_equations": len(mapping)+5, "unchanged_numeric_table_rows": sum(rows(result_text).values()), "local_links_checked": len(links), "protected_files_unchanged": len(protected), "references_in_order": citations, "documents": docs, "scope": "Document/metadata/archived-aggregate consistency only; no images, predictions, model loading or scientific recomputation; visual QA recorded separately"}
+    result["workspace_report"] = {"observed_sha256": workspace_hash, "matches_old_archive": workspace_hash == archived_report_hash, "action": "Read-only identity check; independent workspace revision preserved, not overwritten"}
+    output = output_dir / "static_checks.json"
     output.write_text(json.dumps(result, indent=2), encoding="utf-8")
     print(json.dumps(result, indent=2))
 

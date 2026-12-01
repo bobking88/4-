@@ -65,19 +65,19 @@ These are substantive reproducibility limitations, not merely missing typography
 
 ## S3. Historical Baseline Provenance
 
-Table 1 transcribes existing three-seed aggregate results; it does not recompute scores from predictions. The dataset version is `dataset_final_v1`, with the fixed 5,961/1,284/1,284 split and seeds 20260727, 20260728 and 20260729 according to the archived notes. Row-specific provenance is as follows:
+Main Table 2 transcribes existing three-seed aggregate results; it does not recompute scores from predictions. The dataset version is `dataset_final_v1`, with the fixed 5,961/1,284/1,284 split and seeds 20260727, 20260728 and 20260729 according to the archived notes. Row-specific provenance is as follows:
 
-| Main Table 1 rows | Archived source | Method distinction |
+| Main Table 2 rows | Archived source | Method distinction |
 |---|---|---|
 | Plain ResNet50 and EfficientNet-B0 | [Formal baseline summary](../../../outputs/training/formal_experiment_summary_v1.md) | ImageNet initialization, weighted cross-entropy; historical summary names AdamW and early stopping. |
 | Weighted Focal Loss | [Three-seed Focal note](../../experiment_records/2026-07-30_focal_loss_three_seed_ablation.md) | The note describes replacing weighted cross-entropy with weighted Focal Loss, gamma 2, under matched within-study settings. |
 | Role-aware precursor | [Role-aware experiment note](../../experiment_records/2026-07-30_role_aware_hard_negative_learning.md) | Four-role head, auxiliary binary head and 128-dimensional projection; loss weights 1, 0.25 and 0.10. |
 | Hierarchical precursor | [Hierarchical aggregate table](../../../outputs/business_metrics/hierarchical_efficientnet_b0/hierarchical_metrics_three_seed.md) and the preceding role-aware note | Adds the 17-species head and species-to-role aggregation. Its consistency direction is role-to-mapped KL, unlike the mapped-to-direct KL in R9b; it is not merely HRGV without a gate. |
-| Coupled residual HRGV and RSG-HRGV | [RSG fixed-split note](../../experiment_records/2026-08-22_rsg_hrgv.md) and main Table 2 | Shared inference topology; training differs in regret supervision and gate-input detachment. |
+| Coupled residual HRGV and RSG-HRGV | [RSG fixed-split note](../../experiment_records/2026-08-22_rsg_hrgv.md) and main Table 3 | Shared inference topology; training differs in regret supervision and gate-input detachment. |
 
 Focal Loss [SRef1] and AdamW [SRef2] are established components; these references do not establish the precise historical arguments of our local implementations. This table is limited to already completed baselines. It neither reproduces the cited external papers on a common dataset nor constitutes a comparison with current state-of-the-art architectures. The earlier [HRGV record](../../experiment_records/2026-08-22_hrgv_network.md) states that plain-CNN per-image predictions were not saved; only their seed summaries are used here. No paired interval is reconstructed from those summaries.
 
-There is an unresolved reporting discrepancy outside the two selected Table 1 metrics: for the same plain EfficientNet-B0 target-recall mean of 71.98%, the old class-recall table reports a sample standard deviation of 0.83 percentage points, whereas the binary proxy table reports 0.46. If both summarize the same target labels, predictions and seeds, the recall statistic should coincide. The archived tables alone do not establish the cause. Table 1 therefore does not copy target-recall dispersion from either version; this is an explicitly disclosed exclusion, not a correction of the historical record. The discrepancy does not concern the separate HRGV/RSG rows in Table 2. Raw predictions and new calculations were not used to resolve it in this non-experimental consolidation.
+There is an unresolved reporting discrepancy outside the two selected main Table 2 metrics: for the same plain EfficientNet-B0 target-recall mean of 71.98%, the old class-recall table reports a sample standard deviation of 0.83 percentage points, whereas the binary proxy table reports 0.46. If both summarize the same target labels, predictions and seeds, the recall statistic should coincide. The archived tables alone do not establish the cause. Main Table 2 therefore does not copy target-recall dispersion from either version; this is an explicitly disclosed exclusion, not a correction of the historical record. The discrepancy does not concern the separate HRGV/RSG rows in main Table 3. Raw predictions and new calculations were not used to resolve it in this non-experimental consolidation.
 
 ## Supplementary References
 
