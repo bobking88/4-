@@ -1,0 +1,264 @@
+{
+  "scope": "Archived aggregates only; no images, predictions, model loading or new experiments",
+  "confusion": [
+    {
+      "protocol": "fixed",
+      "method": "hrgv_reference",
+      "seeds": [
+        20260727,
+        20260728,
+        20260729
+      ],
+      "support_per_seed": [
+        251,
+        491,
+        366,
+        176
+      ],
+      "mean_row_percent": [
+        [
+          72.37715803452856,
+          15.803452855245682,
+          5.577689243027888,
+          6.241699867197876
+        ],
+        [
+          9.164969450101834,
+          76.44263408010862,
+          10.183299389002036,
+          4.209097080787508
+        ],
+        [
+          3.0054644808743167,
+          8.287795992714026,
+          85.24590163934425,
+          3.4608378870673953
+        ],
+        [
+          11.553030303030303,
+          12.68939393939394,
+          11.553030303030303,
+          64.20454545454545
+        ]
+      ]
+    },
+    {
+      "protocol": "fixed",
+      "method": "rsg_complete",
+      "seeds": [
+        20260727,
+        20260728,
+        20260729
+      ],
+      "support_per_seed": [
+        251,
+        491,
+        366,
+        176
+      ],
+      "mean_row_percent": [
+        [
+          72.90836653386454,
+          16.600265604249667,
+          5.179282868525896,
+          5.3120849933598935
+        ],
+        [
+          8.418194161575018,
+          77.32518669382213,
+          10.386965376782078,
+          3.869653767820774
+        ],
+        [
+          3.278688524590164,
+          9.744990892531876,
+          83.6976320582878,
+          3.278688524590164
+        ],
+        [
+          11.174242424242424,
+          13.446969696969697,
+          11.363636363636362,
+          64.01515151515152
+        ]
+      ]
+    },
+    {
+      "protocol": "holdout",
+      "method": "hrgv_reference",
+      "seeds": [
+        20260727,
+        20260729,
+        20260730
+      ],
+      "support_per_seed": [
+        211,
+        310,
+        224,
+        101
+      ],
+      "mean_row_percent": [
+        [
+          71.2480252764613,
+          14.060031595576618,
+          4.897314375987362,
+          9.794628751974722
+        ],
+        [
+          12.688172043010752,
+          69.56989247311827,
+          12.688172043010752,
+          5.053763440860215
+        ],
+        [
+          5.9523809523809526,
+          9.67261904761905,
+          79.31547619047619,
+          5.059523809523809
+        ],
+        [
+          11.881188118811883,
+          14.851485148514852,
+          15.181518151815183,
+          58.08580858085808
+        ]
+      ]
+    },
+    {
+      "protocol": "holdout",
+      "method": "rsg_complete",
+      "seeds": [
+        20260727,
+        20260729,
+        20260730
+      ],
+      "support_per_seed": [
+        211,
+        310,
+        224,
+        101
+      ],
+      "mean_row_percent": [
+        [
+          72.03791469194313,
+          14.84992101105845,
+          4.897314375987362,
+          8.214849921011059
+        ],
+        [
+          11.397849462365592,
+          71.61290322580646,
+          12.688172043010752,
+          4.301075268817205
+        ],
+        [
+          6.845238095238095,
+          9.821428571428571,
+          77.23214285714285,
+          6.101190476190475
+        ],
+        [
+          14.19141914191419,
+          15.511551155115512,
+          13.201320132013201,
+          57.0957095709571
+        ]
+      ]
+    }
+  ],
+  "ablation": {
+    "difference_direction": "replacement minus complete RSG",
+    "seeds": [
+      "20260727",
+      "20260728",
+      "20260729"
+    ],
+    "intervals": "Archived percentile 95% two-stage paired bootstrap, no new resampling",
+    "values": [
+      {
+        "replacement": "rsg_hard_target",
+        "metric": "routing_regret",
+        "unit": "nat",
+        "difference": 0.019373082035306334,
+        "ci_low": 0.012975880321910696,
+        "ci_high": 0.025996614297767385,
+        "bootstrap_replicates": 2000
+      },
+      {
+        "replacement": "rsg_unweighted",
+        "metric": "routing_regret",
+        "unit": "nat",
+        "difference": -0.0020322206645898237,
+        "ci_low": -0.0061807496300623046,
+        "ci_high": 0.0011748273429387323,
+        "bootstrap_replicates": 2000
+      },
+      {
+        "replacement": "rsg_coupled_gate",
+        "metric": "routing_regret",
+        "unit": "nat",
+        "difference": -0.005146491173416407,
+        "ci_low": -0.008509452712876427,
+        "ci_high": -0.001604623098390447,
+        "bootstrap_replicates": 2000
+      },
+      {
+        "replacement": "rsg_hard_target",
+        "metric": "macro_f1",
+        "unit": "percentage points",
+        "difference": -0.19771229256325684,
+        "ci_low": -1.460937853374621,
+        "ci_high": 0.989651487117958,
+        "bootstrap_replicates": 2000
+      },
+      {
+        "replacement": "rsg_unweighted",
+        "metric": "macro_f1",
+        "unit": "percentage points",
+        "difference": -0.9890520771941635,
+        "ci_low": -3.313160772699302,
+        "ci_high": 0.8680669363563893,
+        "bootstrap_replicates": 2000
+      },
+      {
+        "replacement": "rsg_coupled_gate",
+        "metric": "macro_f1",
+        "unit": "percentage points",
+        "difference": -1.5846864839100472,
+        "ci_low": -4.0995212639178735,
+        "ci_high": 0.35527732895982755,
+        "bootstrap_replicates": 2000
+      }
+    ]
+  },
+  "input_sha256": {
+    "outputs/training/rsg_controlled/formal_hrgv_reference_seed20260727/confusion_matrix.csv": "cb1c4fa44275d8f5867ec01cceb761fff9873b3222cbc23f85c055cda6112ed0",
+    "outputs/training/rsg_controlled/formal_hrgv_reference_seed20260728/confusion_matrix.csv": "ce448c338a018df2fbc1cdbb26727bf5ea5aa0db3aa6fe6d85c1d229098a5829",
+    "outputs/training/rsg_controlled/formal_hrgv_reference_seed20260729/confusion_matrix.csv": "e40d89ea43237c16fab0a14feae02bb14fe41dd8faa517647996c8417a5e7753",
+    "outputs/training/rsg_controlled/formal_rsg_complete_seed20260727/confusion_matrix.csv": "f94f24bfcca49698fc164b3391b44902bcd70cab6dee9410a17c574d71c1905e",
+    "outputs/training/rsg_controlled/formal_rsg_complete_seed20260728/confusion_matrix.csv": "3a7a1073276b9e0d19119fa44add28edf7f7fd745911fc19a378c911b4c4395c",
+    "outputs/training/rsg_controlled/formal_rsg_complete_seed20260729/confusion_matrix.csv": "92c2751150b94a2a258129677bff28e81e4dad5291c17979bef9434dbc1d7005",
+    "outputs/training/rsg_source_holdout/formal_hrgv_reference_seed20260727/confusion_matrix.csv": "1fdc5997b268c37f02fea03d38a9ef201a0bb80f3951db0b533dac08f36cf126",
+    "outputs/training/rsg_source_holdout/formal_hrgv_reference_seed20260729/confusion_matrix.csv": "9e8538f23573dd7afff8b1393adc3737bc2343a77c576ce0e39fed9ea44994e0",
+    "outputs/training/rsg_source_holdout/formal_hrgv_reference_seed20260730/confusion_matrix.csv": "af99eb273355c94e30b26f3e528bcbd7074a87e73df8ef2dc70874fdeccdd7a8",
+    "outputs/training/rsg_source_holdout/formal_rsg_complete_seed20260727/confusion_matrix.csv": "a21ea527624565145f475a51b7767960f1110387ed7d3473532991fcbb451fe5",
+    "outputs/training/rsg_source_holdout/formal_rsg_complete_seed20260729/confusion_matrix.csv": "1810b0c3f9fc7926905101e4ff18f860f0ccea392b83fe2fc91b620ee5f97e22",
+    "outputs/training/rsg_source_holdout/formal_rsg_complete_seed20260730/confusion_matrix.csv": "4a8d2b012e9cf3ab84cb1d2dfb5486eb31cbf4435398915877b5f836c505cdd8",
+    "outputs/business_metrics/rsg_hrgv/theory_ablation/analysis_manifest.json": "44671a77387926f83792ae742cbf957f818e36364e9fa4e496232d4e3c64d36f",
+    "outputs/business_metrics/rsg_hrgv/theory_ablation/paired_rsg_hard_target_vs_rsg_complete.json": "3c990944777634424dae24ce8d413153e6132d2899452b004d20389c84486ac5",
+    "outputs/business_metrics/rsg_hrgv/theory_ablation/paired_rsg_unweighted_vs_rsg_complete.json": "d6ee11d300b94a3177c240ffdbcae498d1afa9030af0e9c15998e1443b6e3488",
+    "outputs/business_metrics/rsg_hrgv/theory_ablation/paired_rsg_coupled_gate_vs_rsg_complete.json": "a31cba687e0432eb2a7ab9087170779cbd8359ec1bacced16eb5fefcb298d96f"
+  },
+  "matplotlib": "3.10.7",
+  "export_sha256": {
+    "ablation_effects.csv": "a09cc274bff7c2d8f1a78836aec36c23dd6305c7cc79697461ac45a39cbbb043",
+    "confusion_comparison.pdf": "ac71651728fbaaa585a9c8efe06e450bd8ba6d67640c324345e3b941e748e3d2",
+    "confusion_comparison.png": "f96459d570cb60c6135eb7925dcab114be30c046eafe935a512e9f4c3c1ce725",
+    "confusion_comparison.svg": "3438c3157656f3d3670a487b03a68a2f9df2b0cc0ef988260cd9f9f6a38d0550",
+    "confusion_counts.csv": "90180e7b8bc80a424bef3490c090256ed9c7d627e004711db6700c0dfc728a63",
+    "confusion_mean_percent.csv": "820967c499899829176485ed1eb94eb5d4729dabdc5b559a44578b5e17bd9ea6",
+    "rsg_mechanism_ablation.pdf": "bd5027a6cec81fee6a77546148e603f0628225dad6e96710bfc17e0e1115c2a1",
+    "rsg_mechanism_ablation.png": "30b78ced03a8e6b44a4e4e35c898b852e3750fb6c736af48cca00f687031ee14",
+    "rsg_mechanism_ablation.svg": "0b7ba13b783438957aff551601eaaa509701e81ca9f0b9cff4b78a87f0a2f6ae"
+  }
+}

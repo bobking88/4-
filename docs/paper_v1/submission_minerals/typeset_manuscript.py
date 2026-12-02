@@ -112,7 +112,7 @@ def style_document(path):
             paragraph.paragraph_format.keep_together = True
             paragraph.paragraph_format.space_before = Pt(5)
             paragraph.paragraph_format.space_after = Pt(7)
-        if paragraph.text.startswith("Figure "):
+        if re.match(r"^Figure \d+\.\s", paragraph.text):
             paragraph.paragraph_format.keep_together = True
             for run in paragraph.runs:
                 run.font.size = Pt(9)

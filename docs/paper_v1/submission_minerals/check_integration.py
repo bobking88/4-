@@ -36,8 +36,10 @@ def equations(text):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--dataset-revision", action="store_true")
+    parser.add_argument("--results-revision", action="store_true")
     args = parser.parse_args()
-    output_dir = ROOT / ("word_dataset_20261130" if args.dataset_revision else "word_integrated_20261126")
+    dataset_revision = args.dataset_revision or args.results_revision
+    output_dir = ROOT / ("word_results_20261202" if args.results_revision else "word_dataset_20261130" if dataset_revision else "word_integrated_20261126")
     paper = (ROOT / "manuscript_en.md").read_text(encoding="utf-8")
     supplement = (ROOT / "supplementary_notes_en.md").read_text(encoding="utf-8")
     original, original_supp = old("manuscript_en.md"), old("supplementary_notes_en.md")
@@ -50,14 +52,14 @@ def main():
     for source, destination in mapping.items():
         assert old_supp_eq[source] == current[destination], destination
     rows = lambda text: Counter(line for line in text.splitlines() if line.startswith("|") and line.endswith("|") and line.count("|") >= 4 and re.search(r"\d", line))
-    result_text = paper.split("## 3. Results\n", 1)[1] if args.dataset_revision else paper
+    result_text = paper.split("## 3. Results\n", 1)[1] if dataset_revision else paper
     assert rows(result_text) == rows(original), "Changed numeric result table"
-    expected_count = 6 if args.dataset_revision else 5
-    expected_numbers = [str(n) for n in range(1, expected_count + 1)]
-    assert re.findall(r"\*\*Table (\d)\.", paper) == expected_numbers
-    assert re.findall(r"\*\*Figure (\d)\.", paper) == expected_numbers
+    table_count = 6 if dataset_revision else 5
+    figure_count = 8 if args.results_revision else table_count
+    assert re.findall(r"\*\*Table (\d)\.", paper) == [str(n) for n in range(1, table_count + 1)]
+    assert re.findall(r"\*\*Figure (\d)\.", paper) == [str(n) for n in range(1, figure_count + 1)]
     dataset_rows = []
-    if args.dataset_revision:
+    if dataset_revision:
         materials = ROOT / "dataset_materials_20261130"
         assert (materials / "dataset_table.md").read_text(encoding="utf-8").strip() in paper
         with (materials / "dataset_counts.csv").open(encoding="utf-8", newline="") as handle:
@@ -69,6 +71,36 @@ def main():
         for name in ("b1_local_bound_strata.csv", "b2_margin_strata.csv"):
             assert (materials / name).read_bytes() == (REPO / "outputs/business_metrics/rsg_hrgv/gate_reliability" / name).read_bytes()
         assert "Main Table 2" in supplement and "main Table 3" in supplement
+    result_figure_checks = {}
+    if args.results_revision:
+        materials = ROOT / "results_materials_20261202"
+        evidence = json.loads((materials / "source_evidence.json").read_text(encoding="utf-8"))
+        for relative, expected in evidence["input_sha256"].items():
+            assert hashlib.sha256((REPO / relative).read_bytes()).hexdigest() == expected, relative
+        for relative, expected in evidence["export_sha256"].items():
+            assert hashlib.sha256((materials / relative).read_bytes()).hexdigest() == expected, relative
+        expected_metrics = {
+            ("fixed", "hrgv_reference"): [76.48, 72.38, 9.16, 11.55],
+            ("fixed", "rsg_complete"): [76.45, 72.91, 8.42, 11.17],
+            ("holdout", "hrgv_reference"): [71.20, 71.25, 12.69, 11.88],
+            ("holdout", "rsg_complete"): [71.47, 72.04, 11.40, 14.19],
+        }
+        for panel in evidence["confusion"]:
+            values, support = panel["mean_row_percent"], panel["support_per_seed"]
+            assert all(abs(sum(row) - 100) < 1e-10 for row in values)
+            actual = [sum(values[i][i] * support[i] for i in range(4)) / sum(support),
+                      values[0][0], values[1][0], values[3][0]]
+            key = (panel["protocol"], panel["method"])
+            assert [round(v, 2) for v in actual] == expected_metrics[key], (key, actual)
+        for value in evidence["ablation"]["values"]:
+            path = REPO / "outputs/business_metrics/rsg_hrgv/theory_ablation" / f"paired_{value['replacement']}_vs_rsg_complete.json"
+            source = json.loads(path.read_text(encoding="utf-8"))
+            row = source["routing_regret"] if value["metric"] == "routing_regret" else source["classification"]["macro_f1"]
+            scale = 1 if value["metric"] == "routing_regret" else 100
+            for field in ("difference", "ci_low", "ci_high"):
+                assert value[field] == row[field] * scale, (value, field)
+        result_figure_checks = {"input_hashes": len(evidence["input_sha256"]), "export_hashes": len(evidence["export_sha256"]),
+                               "confusion_panels_matching_tables_3_4": 4, "saved_effects_and_intervals": 6}
     body, references = paper.split("## References\n", 1)
     citations = list(dict.fromkeys(re.findall(r"\[(\d+)\]", body)))
     assert citations == [str(n) for n in range(1, 14)], citations
@@ -90,7 +122,7 @@ def main():
     protected[REPO / report] = archived_report_hash
     workspace_report = REPO.parents[1] / report
     workspace_hash = hashlib.sha256(workspace_report.read_bytes()).hexdigest()
-    if args.dataset_revision:
+    if dataset_revision:
         # Preserve the independently updated workspace copy, not the old archive.
         assert workspace_hash == "df9ea27fa81a1f672b8169e7cfd4d31ff28ff24f6bceb699e421a2655ffc8cdc"
     else:
@@ -108,7 +140,13 @@ def main():
         if stem == "manuscript_en":
             paragraphs = [p.text for p in document.paragraphs]
             assert any(p.startswith("Appendix A.") for p in paragraphs)
-            assert len(document.tables) == len(document.inline_shapes) == expected_count
+            assert len(document.tables) == table_count and len(document.inline_shapes) == figure_count
+            if args.results_revision:
+                captions = [p for p in document.paragraphs if re.match(r"^Figure \d+\.\s", p.text)]
+                figure_mentions = [p for p in document.paragraphs if p.text.startswith("Figure ") and not re.match(r"^Figure \d+\.\s", p.text)]
+                assert len(captions) == 8 and len(figure_mentions) >= 3
+                assert all(run.font.size.pt == 9 for p in captions for run in p.runs)
+                assert all(run.font.size is None or run.font.size.pt != 9 for p in figure_mentions for run in p.runs)
             if dataset_rows:
                 assert [[c.text for c in row.cells] for row in document.tables[0].rows] == dataset_rows
         else:
@@ -117,7 +155,7 @@ def main():
         assert build["source_sha256"] == hashlib.sha256((ROOT / (stem + ".md")).read_bytes()).hexdigest()
         assert build["docx_sha256"] == hashlib.sha256(path.read_bytes()).hexdigest()
         docs[stem] = {"sha256": hashlib.sha256(path.read_bytes()).hexdigest(), "display_equations": len(display), "figures": len(document.inline_shapes), "tables": len(document.tables)}
-    result = {"base_commit": BASE, "dataset_revision": args.dataset_revision, "dataset_rows_checked": len(dataset_rows), "unchanged_old_main_equations": len(old_main_eq), "relocated_supplement_equations": len(mapping)+5, "unchanged_numeric_table_rows": sum(rows(result_text).values()), "local_links_checked": len(links), "protected_files_unchanged": len(protected), "references_in_order": citations, "documents": docs, "scope": "Document/metadata/archived-aggregate consistency only; no images, predictions, model loading or scientific recomputation; visual QA recorded separately"}
+    result = {"base_commit": BASE, "dataset_revision": dataset_revision, "results_revision": args.results_revision, "result_figure_checks": result_figure_checks, "dataset_rows_checked": len(dataset_rows), "unchanged_old_main_equations": len(old_main_eq), "relocated_supplement_equations": len(mapping)+5, "unchanged_numeric_table_rows": sum(rows(result_text).values()), "local_links_checked": len(links), "protected_files_unchanged": len(protected), "references_in_order": citations, "documents": docs, "scope": "Document/metadata/archived-aggregate consistency only; no images, predictions, model loading or scientific recomputation; visual QA recorded separately"}
     result["workspace_report"] = {"observed_sha256": workspace_hash, "matches_old_archive": workspace_hash == archived_report_hash, "action": "Read-only identity check; independent workspace revision preserved, not overwritten"}
     output = output_dir / "static_checks.json"
     output.write_text(json.dumps(result, indent=2), encoding="utf-8")

@@ -1,0 +1,52 @@
+{
+  "base_commit": "36d287bc3448f506516a5ef6b798b22e41ed0239",
+  "dataset_revision": true,
+  "results_revision": true,
+  "result_figure_checks": {
+    "input_hashes": 16,
+    "export_hashes": 9,
+    "confusion_panels_matching_tables_3_4": 4,
+    "saved_effects_and_intervals": 6
+  },
+  "dataset_rows_checked": 19,
+  "unchanged_old_main_equations": 15,
+  "relocated_supplement_equations": 16,
+  "unchanged_numeric_table_rows": 25,
+  "local_links_checked": 22,
+  "protected_files_unchanged": 2,
+  "references_in_order": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12",
+    "13"
+  ],
+  "documents": {
+    "manuscript_en": {
+      "sha256": "00609e9012f753df5acc06df3be16cdc658284b96768415963f190c7077f3c80",
+      "display_equations": 31,
+      "figures": 8,
+      "tables": 6
+    },
+    "supplementary_notes_en": {
+      "sha256": "35907da68247385b65778f3cd8005c8bbf4499b7bd6588eb788418a026d36c7c",
+      "display_equations": 0,
+      "figures": 0,
+      "tables": 4
+    }
+  },
+  "scope": "Document/metadata/archived-aggregate consistency only; no images, predictions, model loading or scientific recomputation; visual QA recorded separately",
+  "workspace_report": {
+    "observed_sha256": "df9ea27fa81a1f672b8169e7cfd4d31ff28ff24f6bceb699e421a2655ffc8cdc",
+    "matches_old_archive": false,
+    "action": "Read-only identity check; independent workspace revision preserved, not overwritten"
+  }
+}
