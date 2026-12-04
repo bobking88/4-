@@ -1,0 +1,109 @@
+{
+  "batch_date": "2026-12-03",
+  "verification_completed": "2026-12-04",
+  "input_commit": "62676479db861bd05861fa9e39428e42aa92e23e",
+  "scope": "Document formatting and citation verification only; no scientific computation",
+  "bibtex": {
+    "entries": 21,
+    "unique_keys": 21,
+    "pandoc_parse_passed": true,
+    "sha256": "a8797b056e1f47c0851b75aab9938f294408ab364ef4c1e5858fc2b98f585f0b"
+  },
+  "render_method": "Microsoft Word read-only PDF export, bundled PDFium scale 1.5",
+  "documents": {
+    "manuscript_en": {
+      "docx_sha256": "4269e6b1079794b363243145bd22eef27ea27894980503d74ab67a067e82a0df",
+      "pdf_sha256": "32b8cc418a6476f0002f14562435baa3f2446eed8f361ffbc02f6c2f59024bfe",
+      "page_count": 21,
+      "initial_all_pages_visually_inspected": true,
+      "pages_changed_after_caption_fix": [
+        "page-10.png",
+        "page-11.png"
+      ],
+      "changed_pages_visually_reinspected": true,
+      "other_pages_pixel_hashes_equal": true,
+      "table_cell_texts_unchanged": 6,
+      "display_formula_texts_unchanged": 31,
+      "embedded_media_hashes_unchanged": [
+        "1068a62c88f8dd2df4c30324292836b0d98006128f79012c81c528aaabc33261",
+        "30b78ced03a8e6b44a4e4e35c898b852e3750fb6c736af48cca00f687031ee14",
+        "38ead3c7e5bdacf78f542a5dcb2c18211f572a2902f3aa4b9c400d5279131b8b",
+        "592c9de7d950df1d0c8448f142a6cd7c6b4a8f7fda163dce94f017d7ee73c063",
+        "5d06fc19adf8030330c231353c763d7343b5488851ae5dfd1db69090cb31e5f8",
+        "67ee4ea0170a75df2a2148ae7a80282c291464abcc50f26e2bcda0517938a884",
+        "c4d1b5d4ff31c146b64839f2e847464607e10bcf98d4a1d4e5c4bd8ede9f4cd3",
+        "f96459d570cb60c6135eb7925dcab114be30c046eafe935a512e9f4c3c1ce725"
+      ],
+      "citation_occurrences": 24,
+      "citation_first_order": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19",
+        "20",
+        "21"
+      ],
+      "page_png_sha256": {
+        "page-01.png": "425d8acadceefbaeab8f570309e229d7a6050e5cf69ea219a2a6230b026d2206",
+        "page-02.png": "14b806a0da56a5b7a3fd5761271cd3a7de1c27a5bc9f87507bb10809be44917f",
+        "page-03.png": "2cd514a00f0b3ff7e8f32a14b2309d4c5f78ce117895713868722b64c4224520",
+        "page-04.png": "b87cda041d54e0c48f147039905a33b289da5ed2a89f74d9169a293b6f81580a",
+        "page-05.png": "6deb5cf758803d3c47e8181b3091a24b1821222cc95d7098551cea24aae88dec",
+        "page-06.png": "b1f9cf05d5ed5ff0ee97743e7a0e92b82742251b4c3a7f1222a8d562ea3d84f8",
+        "page-07.png": "b61c312c42871f34b59fa4b05eb08462a7cb72409face5d796bd3737c6aa10dd",
+        "page-08.png": "cb9efa78a960b870d07bf81aeed0dbe0eaf5b12d141ad919ab0e8d6505e464fe",
+        "page-09.png": "4d406d38d0fe930c6dca503e69b1fb996e76ecd1bd02698760cb5c8d6eaf5664",
+        "page-10.png": "fa89996c1656b50a28942848dcfbe466d542b08a97931ad4192a306a4e9509dd",
+        "page-11.png": "01c37c6952d90f35ac4670f40cb9708402fe8b83a42e5ecc6052e88ae455bcfb",
+        "page-12.png": "bf14a8a4cc3bd8de6fc5b63794b64e1e7d60de7f82bbb3a59a7260993e255d40",
+        "page-13.png": "07d75dc28a7f274a9012e01eb65fe6c24a4c10c5d8657220671e390b0645889f",
+        "page-14.png": "45452eae5ed0ddab260fb0a2e89b066b618cad697d7a21c0ed4cf8b5155b8eeb",
+        "page-15.png": "399bd48f3610f2ce683dffa880e47fce9c8c7168b10efef53417286e070fcab2",
+        "page-16.png": "9e48e01d769e7009827dd8ab1aa682e5dc5ac5ab270488069e3cf16b164b511b",
+        "page-17.png": "6fe33eda0a3b5fd87c6bd2713ad76a542841eae3fca1fc3622e609f8fac31b0c",
+        "page-18.png": "cd7c1198f2b0b8317dbc46433ec64691b1a32a74426be01b2b15b9e9d6004574",
+        "page-19.png": "ca66f4c1d7ec41fa7e22f98c66d3e01e69e9a15b84344385f5a8e1d2dcf235cb",
+        "page-20.png": "b4665e451c9c6d54b1e42d8b7faf0ff639c65465364427feb8bfa8d686f834fe",
+        "page-21.png": "b264e2f252090c68c2ea40d4e5bc78f469d7ccd488df664cb38f50fbc6e9bb9e"
+      }
+    },
+    "supplementary_notes_en": {
+      "docx_sha256": "e7123c5ed5456eae664bed72145555136c081a14395608fa5351e323707284e6",
+      "pdf_sha256": "4493376e388438e3cb212f93382ea20a262408a0c7b044597974c2a62c90bbb7",
+      "page_count": 4,
+      "initial_all_pages_visually_inspected": true,
+      "pages_changed_after_caption_fix": [],
+      "changed_pages_visually_reinspected": true,
+      "other_pages_pixel_hashes_equal": true,
+      "table_cell_texts_unchanged": 4,
+      "display_formula_texts_unchanged": 0,
+      "embedded_media_hashes_unchanged": [],
+      "citation_occurrences": 2,
+      "citation_first_order": [
+        "19",
+        "20"
+      ],
+      "page_png_sha256": {
+        "page-01.png": "73ff945946a2fb2a30a74915bb06a5fd791c0cf271e765ea6cfc569a005cc962",
+        "page-02.png": "6961767c83ec7e2c0d9253d0dcd8b2dad94597bfbe0cd79bbcf72b2856f60b42",
+        "page-03.png": "5f3e52a45da0a150a1bba2c819482cf2ccbaa9d24aef3e25e6b241de6a3cd978",
+        "page-04.png": "04b9bc61837cbd599ba48f99a5731aa904321a2649177cdc432ddf2767c769dc"
+      }
+    }
+  }
+}
