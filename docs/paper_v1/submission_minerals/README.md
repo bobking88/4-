@@ -4,6 +4,8 @@
 
 ## 1. 本轮交付
 
+- **当前审阅入口（2026-12-05）：** [英文主稿 Word](word_routing_20261205/manuscript_en.docx) 和[配套补充 Word](word_routing_20261205/supplementary_notes_en.docx)。§2.3 新增 R8b，图7修正共享梯度路径的解释。它们分别是既有推理公式的推论与源码澄清，不是新结构或新实验。见[核对与复现说明](word_routing_20261205/README.md)。
+
 - **2026-12-03引用整合，12-04完成文档验收：** 主稿和BibTeX已由13篇增至21篇，新增8篇均有明确正文落点，未加入3篇证据不足的线索。正文24处数字引文首次出现顺序为1–21，补充材料统一使用主稿编号19、20。见[整合与核对记录](reference_integration_2026-12-03.md)。BibTeX解析、静态核对和25页视觉检查均已完成，修正表2说明跨页。未新增实验、未改正式报告，也未宣称网络创新成立。
 - **2026-12-03前置引用缺口核对：** [候选文献与创新主张对照](reference_gap_audit_2026-12-03.md)保留整合前13篇状态的历史审计，记录8篇优先候选、3篇待核验线索及拟补段落；该历史状态不代表当前主稿。
 - **2026-12-02追加修订：** 新增图6混淆矩阵对照与图7机制消融，原图6顺延为图8；图与公式对应，置信区间和负结果如实保留。见[本轮记录](results_revision_record_2026-12-02.md)及[绘图来源](results_materials_20261202/source_evidence.json)。未新增实验。
@@ -11,7 +13,7 @@
 - [英文补充材料](supplementary_notes_en.md)：精简为 S1 开发负结果、S2 复现信息与缺口、S3 历史基线来源及报告矛盾，不再承担核心方法或证明。
 - [一次性配置追溯与基线核对](archive_trace_2026-11-17.md)：输入文件身份、追溯结果、逐行来源和未解决问题。
 - [限定引用核对](reference_review_2026-11-18.md)与[BibTeX](references.bib)：BibTeX当前为21篇去重文献；2026-11-18的13篇记录保留为历史，新增8篇的阅读范围与对应主张见本轮整合记录，不作为系统查新结论。
-- **当前审阅入口：[21篇引用整合版主文Word](word_references_20261203/manuscript_en.docx)与[补充Word](word_references_20261203/supplementary_notes_en.docx)**：主文件21页，含Appendix A与参考文献，31组显示公式均可编辑；补充4页。见[排版说明](word_references_20261203/README.md)与[版面核对证据](word_references_20261203/layout_evidence.json)。旧`word_results_20261202`为13篇引用、19+4页版本，与`word_draft`、`word_integrated_20261126`、`word_dataset_20261130`一并保留。作者、单位、通讯作者和基金仍待定。
+- **2026-12-04 历史审阅版本：[21篇引用整合版主文Word](word_references_20261203/manuscript_en.docx)与[补充Word](word_references_20261203/supplementary_notes_en.docx)**：主文件21页，含Appendix A与参考文献，31组显示公式均可编辑；补充4页。见[排版说明](word_references_20261203/README.md)与[版面核对证据](word_references_20261203/layout_evidence.json)。旧`word_results_20261202`为13篇引用、19+4页版本，与`word_draft`、`word_integrated_20261126`、`word_dataset_20261130`一并保留。作者、单位、通讯作者和基金仍待定。
 - [数据表及机制图来源](dataset_materials_20261130/source_evidence.json)：表1由冻结清单计数，明确原始35张/最终23张钛磁铁矿口径；当前图8仅重排已有汇总CSV，不重算预测。用户确认暂无公开发表照片授权，样本照片图暂缓，不随公开稿上传。
 - [同刊风格对照](journal_style_review_2026-11-26.md)：五篇相关论文、官方篇幅与附录规则，以及本次结构调整的依据。
 - [英文投稿信工作稿](cover_letter_en.md)：说明机制贡献、期刊范围关联和结果边界；署名、投稿历史及全体作者批准等声明仍待真实确认，不能直接提交。
